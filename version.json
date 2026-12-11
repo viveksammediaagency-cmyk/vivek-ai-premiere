@@ -1,20 +1,27 @@
 {
     "name":  "VIVEK AI",
     "id":  "com.vivekai.premiere",
-    "version":  "2.1.0",
-    "latestVersion":  "2.1.0",
+    "version":  "2.1.1",
+    "latestVersion":  "2.1.1",
     "author":  "Vivek",
     "description":  "VIVEK AI - Clean Premiere Pro AI Studio \u0026 Antigravity Autonomous Editor",
     "bridgePort":  38471,
     "updateUrl":  "https://raw.githubusercontent.com/viveksammediaagency-cmyk/vivek-ai-premiere/main/version.json",
-    "packageUrl":  "https://github.com/viveksammediaagency-cmyk/vivek-ai-premiere/releases/download/v2.1.0/VIVEK-AI-Premiere-v2.1.0.zip",
-    "packageSha256":  "9B3B6076C2A104307B211FC8DFA797F6A8D32479544DC765F32DB075249F9B6D",
+    "packageUrl":  "https://github.com/viveksammediaagency-cmyk/vivek-ai-premiere/releases/download/v2.1.1/VIVEK-AI-Premiere-v2.1.1.zip",
+    "packageSha256":  "4EF458B9F6D300A8E8ABDF0C58F374A26C10903F98BFA78CBFA27A8138D97596",
     "downloadPageUrl":  "https://github.com/viveksammediaagency-cmyk/vivek-ai-premiere/releases",
     "telemetryUrl":  "https://oiahrdplhogbvtryvzju.supabase.co/rest/v1/rpc/report_vivek_ai_heartbeat",
     "telemetryKey":  "sb_publishable_mkNpRqT0ZWmjivKHCOiUfA_qkN2ATYy",
     "adminDashboardUrl":  "https://viveksammediaagency-cmyk.github.io/vivek-ai-premiere/",
     "autoUpdate":  true,
     "changelog":  [
+                      {
+                          "version":  "2.1.1",
+                          "date":  "2026-12-11",
+                          "notes":  [
+                                        "Restored By Vivek creator branding and Tamper Shield lock"
+                                    ]
+                      },
                       {
                           "version":  "2.1.0",
                           "date":  "2026-12-11",
