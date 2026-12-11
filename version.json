@@ -1,0 +1,43 @@
+{
+    "name":  "VIVEK AI",
+    "id":  "com.vivekai.premiere",
+    "version":  "2.0.0",
+    "latestVersion":  "2.0.0",
+    "author":  "Vivek",
+    "description":  "VIVEK AI - Team-Ready Premiere Pro AI Studio \u0026 Antigravity MCP Bridge",
+    "bridgePort":  38471,
+    "updateUrl":  "https://raw.githubusercontent.com/viveksammediaagency-cmyk/vivek-ai-premiere/main/version.json",
+    "packageUrl":  "https://github.com/viveksammediaagency-cmyk/vivek-ai-premiere/releases/download/v2.0.0/VIVEK-AI-Premiere-v2.0.0.zip",
+    "packageSha256":  "F5960FDCF56349698501174D0DAF14A8F6E37FB8A0B1DCF26079D14746CC73D9",
+    "downloadPageUrl":  "https://github.com/viveksammediaagency-cmyk/vivek-ai-premiere/releases",
+    "telemetryUrl":  "",
+    "telemetryKey":  "",
+    "autoUpdate":  true,
+    "changelog":  [
+                      {
+                          "version":  "2.0.0",
+                          "date":  "2026-12-11",
+                          "notes":  [
+                                        "Animated SaaS Motion-Graphic UI with Dashboard, Team Active Users, and Auto-Update center",
+                                        "Tamper Guard: SHA-256 protection on VIVEK AI name, photo, and core files with live lock pop-up",
+                                        "True OTA Auto-Updater: automatically updates UI, logo/photo, ExtendScript, and MCP server on all team PCs",
+                                        "Universal Windows \u0026 Mac one-click installers with automatic Python \u0026 Antigravity MCP setup",
+                                        "Active User Heartbeat \u0026 Team Monitoring support"
+                                    ]
+                      },
+                      {
+                          "version":  "1.0.1",
+                          "date":  "2026-12-10",
+                          "notes":  [
+                                        "Added Vivek creator avatar and branding in VIVEK AI panel header"
+                                    ]
+                      },
+                      {
+                          "version":  "1.0.0",
+                          "date":  "2026-12-10",
+                          "notes":  [
+                                        "Initial release of VIVEK AI for Adobe Premiere Pro"
+                                    ]
+                      }
+                  ]
+}
