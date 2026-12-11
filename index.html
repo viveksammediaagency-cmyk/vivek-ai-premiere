@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIVEK AI • Owner Team Monitor</title>
+  <style>
+    :root {
+      --bg: #08090e;
+      --card: rgba(20, 22, 32, 0.82);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f8;
+      --muted: #8b92a8;
+      --accent: #6366f1;
+      --cyan: #22d3ee;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .grid-bg {
+      position: fixed; inset: -40px; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      animation: drift 22s linear infinite;
+    }
+    @keyframes drift { to { transform: translate(36px, 36px); } }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.22; pointer-events: none; z-index: 0;
+    }
+    .orb-1 { width: 320px; height: 320px; background: var(--accent); top: -80px; left: -60px; }
+    .orb-2 { width: 300px; height: 300px; background: var(--cyan); bottom: -80px; right: -60px; }
+
+    .wrap {
+      position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px;
+    }
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px 22px; margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-badge {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; letter-spacing: 0.5px; color: #fff;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+    .brand h1 { font-size: 18px; letter-spacing: 0.4px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .chip {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
+    }
+    .chip-warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+    .chip-err { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239,68,68,0.35); }
+    .chip-muted { background: rgba(255,255,255,0.06); color: var(--muted); border-color: var(--border); }
+
+    .login-box {
+      max-width: 410px; margin: 70px auto; padding: 28px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .login-box h2 { font-size: 20px; }
+    .login-box p { font-size: 13px; color: var(--muted); }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+    input[type="email"], input[type="password"], input[type="search"] {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(10, 12, 18, 0.85);
+      color: var(--text); font-size: 13px; outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: transform .15s ease, opacity .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.25);
+      padding: 5px 10px; font-size: 11px;
+    }
+
+    .err-msg {
+      padding: 10px 12px; border-radius: 10px; font-size: 12px;
+      background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5;
+    }
+    .hidden { display: none !important; }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi { padding: 18px 20px; }
+    .kpi .val { font-size: 28px; font-weight: 800; margin-top: 6px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; margin-bottom: 14px;
+    }
+    .toolbar input[type="search"] { max-width: 320px; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .sub { font-size: 11px; color: var(--muted); }
+    .proj { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+    .empty { text-align: center; padding: 44px 20px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrap">
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="logo-badge">VA</div>
+        <div>
+          <h1>VIVEK AI • Owner Command Center</h1>
+          <p>Private Team Activity &amp; Premiere Pro AI Telemetry</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="ownerBadge" class="chip chip-muted">Locked</span>
+        <button id="btnLogout" class="btn btn-ghost hidden">Logout</button>
+      </div>
+    </header>
+
+    <!-- Owner Login Screen -->
+    <section id="loginView" class="login-box glass">
+      <div>
+        <h2>Owner Sign In</h2>
+        <p>Sirf Vivek (Admin) apni Supabase admin email &amp; password se active team users dekh sakte hain.</p>
+      </div>
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="emailInput">Admin Email</label>
+          <input id="emailInput" type="email" required placeholder="you@example.com" />
+        </div>
+        <div>
+          <label for="passInput">Password</label>
+          <input id="passInput" type="password" required placeholder="••••••••" />
+        </div>
+        <div id="loginError" class="err-msg hidden"></div>
+        <button type="submit" class="btn btn-primary" id="btnLogin">Sign In to Dashboard</button>
+      </form>
+    </section>
+
+    <!-- Live Team Monitor -->
+    <main id="dashView" class="hidden">
+      <section class="kpis">
+        <div class="kpi glass">
+          <div class="lbl">Online Now (&le; 5 min)</div>
+          <div class="val" id="kpiOnline" style="color:#34d399;">0</div>
+        </div>
+        <div class="kpi glass">
+          <div class="lbl">Total Registered PCs</div>
+          <div class="val" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi glass">
+          <div class="lbl">Total AI Commands</div>
+          <div class="val" id="kpiCmds" style="color:#22d3ee;">0</div>
+        </div>
+        <div class="kpi glass">
+          <div class="lbl">Tamper Alerts</div>
+          <div class="val" id="kpiTamper" style="color:#f87171;">0</div>
+        </div>
+      </section>
+
+      <section class="toolbar glass">
+        <input id="searchInput" type="search" placeholder="Search user, PC, OS, or project..." />
+        <div class="toolbar-right">
+          <span id="lastRefresh" class="sub">Updating...</span>
+          <button id="btnRefresh" class="btn btn-ghost">Refresh Now</button>
+        </div>
+      </section>
+
+      <section class="glass table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Editor / PC</th>
+              <th>OS &amp; Version</th>
+              <th>Premiere Pro</th>
+              <th>Project / Sequence</th>
+              <th>AI Edits</th>
+              <th>Last Seen</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="usersTbody"></tbody>
+        </table>
+        <div id="emptyState" class="empty hidden">Abhi koi active team user report nahi hua hai. Premiere Pro me VIVEK AI panel kholte hi yahan dikhne lagega.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://oiahrdplhogbvtryvzju.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_mkNpRqT0ZWmjivKHCOiUfA_qkN2ATYy";
+      const SESSION_KEY = "vivek_ai_admin_session_v1";
+
+      let session = null;
+      let allRows = [];
+      let timer = null;
+
+      const el = {
+        ownerBadge: document.getElementById("ownerBadge"),
+        btnLogout: document.getElementById("btnLogout"),
+        loginView: document.getElementById("loginView"),
+        dashView: document.getElementById("dashView"),
+        loginForm: document.getElementById("loginForm"),
+        emailInput: document.getElementById("emailInput"),
+        passInput: document.getElementById("passInput"),
+        loginError: document.getElementById("loginError"),
+        btnLogin: document.getElementById("btnLogin"),
+        kpiOnline: document.getElementById("kpiOnline"),
+        kpiTotal: document.getElementById("kpiTotal"),
+        kpiCmds: document.getElementById("kpiCmds"),
+        kpiTamper: document.getElementById("kpiTamper"),
+        searchInput: document.getElementById("searchInput"),
+        lastRefresh: document.getElementById("lastRefresh"),
+        btnRefresh: document.getElementById("btnRefresh"),
+        usersTbody: document.getElementById("usersTbody"),
+        emptyState: document.getElementById("emptyState")
+      };
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function relTime(iso) {
+        if (!iso) return "-";
+        const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+        if (sec < 60) return sec + "s ago";
+        const min = Math.floor(sec / 60);
+        if (min < 60) return min + "m ago";
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + "h ago";
+        return Math.floor(hr / 24) + "d ago";
+      }
+
+      function showError(msg) {
+        el.loginError.textContent = msg;
+        el.loginError.classList.remove("hidden");
+      }
+
+      function setLoggedOut() {
+        session = null;
+        sessionStorage.removeItem(SESSION_KEY);
+        if (timer) clearInterval(timer);
+        el.loginView.classList.remove("hidden");
+        el.dashView.classList.add("hidden");
+        el.btnLogout.classList.add("hidden");
+        el.ownerBadge.className = "chip chip-muted";
+        el.ownerBadge.textContent = "Locked";
+      }
+
+      function setLoggedIn(sess) {
+        session = sess;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+        el.loginView.classList.add("hidden");
+        el.dashView.classList.remove("hidden");
+        el.btnLogout.classList.remove("hidden");
+        el.ownerBadge.className = "chip";
+        el.ownerBadge.textContent = sess.user?.email || "Owner Verified";
+        loadUsers();
+        if (timer) clearInterval(timer);
+        timer = setInterval(loadUsers, 10000);
+      }
+
+      async function verifyAdminAndFetch(accessToken) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/vivek_ai_active_users?select=*&order=last_seen.desc`, {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + accessToken
+          }
+        });
+        if (res.status === 401 || res.status === 403) {
+          throw new Error("Unauthorized: Admin access required.");
+        }
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error("API error (" + res.status + "): " + txt);
+        }
+        return res.json();
+      }
+
+      async function loadUsers() {
+        if (!session?.access_token) return;
+        try {
+          allRows = await verifyAdminAndFetch(session.access_token);
+          renderRows();
+          el.lastRefresh.textContent = "Synced " + new Date().toLocaleTimeString();
+        } catch (err) {
+          el.lastRefresh.textContent = "Sync error: " + err.message;
+          if (String(err.message).includes("Unauthorized")) {
+            setLoggedOut();
+            showError("Session expired ya Admin permission nahi hai.");
+          }
+        }
+      }
+
+      function renderRows() {
+        const q = (el.searchInput.value || "").trim().toLowerCase();
+        const filtered = allRows.filter(r => {
+          if (!q) return true;
+          const hay = [r.user_name, r.host_name, r.platform, r.project_name, r.sequence_name, r.app_version].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+
+        let online = 0, cmds = 0, tampered = 0;
+        const now = Date.now();
+        for (const r of allRows) {
+          const ageSec = (now - new Date(r.last_seen).getTime()) / 1000;
+          if (ageSec <= 300) online++;
+          cmds += Number(r.commands_count || 0);
+          if (r.tampered) tampered++;
+        }
+        el.kpiOnline.textContent = String(online);
+        el.kpiTotal.textContent = String(allRows.length);
+        el.kpiCmds.textContent = String(cmds);
+        el.kpiTamper.textContent = String(tampered);
+
+        el.usersTbody.innerHTML = "";
+        if (filtered.length === 0) {
+          el.emptyState.classList.remove("hidden");
+          return;
+        }
+        el.emptyState.classList.add("hidden");
+
+        for (const r of filtered) {
+          const ageSec = Math.max(0, (now - new Date(r.last_seen).getTime()) / 1000);
+          let statusChip = '<span class="chip chip-muted">Offline</span>';
+          if (r.tampered) statusChip = '<span class="chip chip-err">TAMPERED</span>';
+          else if (ageSec <= 120) statusChip = '<span class="chip">Online</span>';
+          else if (ageSec <= 300) statusChip = '<span class="chip chip-warn">Idle</span>';
+
+          const osLabel = r.platform === "darwin" ? "Mac" : (r.platform === "win32" ? "Windows" : r.platform);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${statusChip}</td>
+            <td><strong>${esc(r.user_name)}</strong><div class="sub">@${esc(r.host_name)}</div></td>
+            <td>${esc(osLabel)} <span class="sub">• v${esc(r.app_version)}</span></td>
+            <td>${r.premiere_version ? ("v" + esc(r.premiere_version)) : '<span class="sub">-</span>'}</td>
+            <td class="proj"><strong>${esc(r.project_name || "-")}</strong><div class="sub">${esc(r.sequence_name || "")}</div></td>
+            <td><strong>${Number(r.commands_count || 0)}</strong></td>
+            <td>${relTime(r.last_seen)}</td>
+            <td><button class="btn btn-danger" data-id="${esc(r.device_id)}">Remove</button></td>
+          `;
+          el.usersTbody.appendChild(tr);
+        }
+
+        el.usersTbody.querySelectorAll("button[data-id]").forEach(btn => {
+          btn.addEventListener("click", async function () {
+            const id = this.getAttribute("data-id");
+            if (!confirm("Remove device " + id + " from monitor?")) return;
+            await fetch(`${SUPABASE_URL}/rest/v1/vivek_ai_active_users?device_id=eq.${encodeURIComponent(id)}`, {
+              method: "DELETE",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + session.access_token
+              }
+            });
+            loadUsers();
+          });
+        });
+      }
+
+      el.loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        el.loginError.classList.add("hidden");
+        el.btnLogin.disabled = true;
+        el.btnLogin.textContent = "Signing in...";
+        try {
+          const authRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              email: el.emailInput.value.trim(),
+              password: el.passInput.value
+            })
+          });
+          const authData = await authRes.json();
+          if (!authRes.ok || !authData.access_token) {
+            throw new Error(authData.error_description || authData.msg || "Invalid login credentials");
+          }
+          // Verify admin table check by querying active users directly (RLS enforces admin_users)
+          await verifyAdminAndFetch(authData.access_token);
+          setLoggedIn(authData);
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          el.btnLogin.disabled = false;
+          el.btnLogin.textContent = "Sign In to Dashboard";
+        }
+      });
+
+      el.btnLogout.addEventListener("click", setLoggedOut);
+      el.btnRefresh.addEventListener("click", loadUsers);
+      el.searchInput.addEventListener("input", renderRows);
+
+      try {
+        const saved = sessionStorage.getItem(SESSION_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.access_token) setLoggedIn(parsed);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
