@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #08090e;
-      --card: rgba(20, 22, 32, 0.82);
+      --card: rgba(20, 22, 32, 0.84);
       --border: rgba(255, 255, 255, 0.09);
       --text: #f3f4f8;
       --muted: #8b92a8;
@@ -53,7 +53,7 @@
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 16px 22px; margin-bottom: 20px;
+      padding: 16px 22px; margin-bottom: 20px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 14px; }
     .logo-badge {
@@ -74,7 +74,7 @@
     .chip-muted { background: rgba(255,255,255,0.06); color: var(--muted); border-color: var(--border); }
 
     .login-box {
-      max-width: 410px; margin: 70px auto; padding: 28px;
+      max-width: 420px; margin: 60px auto; padding: 28px;
       display: flex; flex-direction: column; gap: 16px;
     }
     .login-box h2 { font-size: 20px; }
@@ -99,6 +99,10 @@
     .btn-ghost {
       background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
     }
+    .btn-link {
+      background: transparent; color: #a5b4fc; border: 0; padding: 4px 0; font-size: 12px; cursor: pointer; text-align: left;
+    }
+    .btn-link:hover { text-decoration: underline; }
     .btn-danger {
       background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.25);
       padding: 5px 10px; font-size: 11px;
@@ -107,6 +111,10 @@
     .err-msg {
       padding: 10px 12px; border-radius: 10px; font-size: 12px;
       background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5;
+    }
+    .ok-msg {
+      padding: 10px 12px; border-radius: 10px; font-size: 12px;
+      background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7;
     }
     .hidden { display: none !important; }
 
@@ -134,6 +142,12 @@
     .sub { font-size: 11px; color: var(--muted); }
     .proj { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
     .empty { text-align: center; padding: 44px 20px; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 6, 10, 0.78); backdrop-filter: blur(8px);
+      z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card { width: 100%; max-width: 400px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
   </style>
 </head>
 <body>
@@ -150,8 +164,9 @@
           <p>Private Team Activity &amp; Premiere Pro AI Telemetry</p>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span id="ownerBadge" class="chip chip-muted">Locked</span>
+        <button id="btnOpenChangePass" class="btn btn-ghost hidden">Change Password</button>
         <button id="btnLogout" class="btn btn-ghost hidden">Logout</button>
       </div>
     </header>
@@ -165,14 +180,38 @@
       <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
           <label for="emailInput">Admin Email</label>
-          <input id="emailInput" type="email" required placeholder="you@example.com" />
+          <input id="emailInput" type="email" required value="viveksammediaagency@gmail.com" placeholder="you@example.com" />
         </div>
         <div>
           <label for="passInput">Password</label>
           <input id="passInput" type="password" required placeholder="••••••••" />
         </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button type="button" id="btnForgotPass" class="btn-link">Forgot Password?</button>
+        </div>
         <div id="loginError" class="err-msg hidden"></div>
+        <div id="loginOk" class="ok-msg hidden"></div>
         <button type="submit" class="btn btn-primary" id="btnLogin">Sign In to Dashboard</button>
+      </form>
+    </section>
+
+    <!-- Set New Password (Recovery Link) Screen -->
+    <section id="recoveryView" class="login-box glass hidden">
+      <div>
+        <h2>Set New Password</h2>
+        <p>Apna naya Admin Password enter karein aur seedha dashboard me login ho jayein.</p>
+      </div>
+      <form id="recoveryForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="recPass1">New Password (min 8 characters)</label>
+          <input id="recPass1" type="password" required minlength="8" placeholder="New strong password" />
+        </div>
+        <div>
+          <label for="recPass2">Confirm Password</label>
+          <input id="recPass2" type="password" required minlength="8" placeholder="Repeat password" />
+        </div>
+        <div id="recError" class="err-msg hidden"></div>
+        <button type="submit" class="btn btn-primary" id="btnSaveRecPass">Save Password &amp; Open Dashboard</button>
       </form>
     </section>
 
@@ -226,6 +265,28 @@
     </main>
   </div>
 
+  <!-- Change Password Modal (Inside Dashboard) -->
+  <div id="changePassModal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <h3>Change Admin Password</h3>
+      <form id="changePassForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="newPass1">New Password (min 8 chars)</label>
+          <input id="newPass1" type="password" required minlength="8" placeholder="New password" />
+        </div>
+        <div>
+          <label for="newPass2">Confirm New Password</label>
+          <input id="newPass2" type="password" required minlength="8" placeholder="Repeat password" />
+        </div>
+        <div id="cpMsg" class="err-msg hidden"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" id="btnCloseCp" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="btnSubmitCp" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
       const SUPABASE_URL = "https://oiahrdplhogbvtryvzju.supabase.co";
@@ -233,19 +294,36 @@
       const SESSION_KEY = "vivek_ai_admin_session_v1";
 
       let session = null;
+      let recoveryToken = null;
       let allRows = [];
       let timer = null;
 
       const el = {
         ownerBadge: document.getElementById("ownerBadge"),
         btnLogout: document.getElementById("btnLogout"),
+        btnOpenChangePass: document.getElementById("btnOpenChangePass"),
         loginView: document.getElementById("loginView"),
+        recoveryView: document.getElementById("recoveryView"),
         dashView: document.getElementById("dashView"),
         loginForm: document.getElementById("loginForm"),
         emailInput: document.getElementById("emailInput"),
         passInput: document.getElementById("passInput"),
+        btnForgotPass: document.getElementById("btnForgotPass"),
         loginError: document.getElementById("loginError"),
+        loginOk: document.getElementById("loginOk"),
         btnLogin: document.getElementById("btnLogin"),
+        recoveryForm: document.getElementById("recoveryForm"),
+        recPass1: document.getElementById("recPass1"),
+        recPass2: document.getElementById("recPass2"),
+        recError: document.getElementById("recError"),
+        btnSaveRecPass: document.getElementById("btnSaveRecPass"),
+        changePassModal: document.getElementById("changePassModal"),
+        changePassForm: document.getElementById("changePassForm"),
+        newPass1: document.getElementById("newPass1"),
+        newPass2: document.getElementById("newPass2"),
+        cpMsg: document.getElementById("cpMsg"),
+        btnCloseCp: document.getElementById("btnCloseCp"),
+        btnSubmitCp: document.getElementById("btnSubmitCp"),
         kpiOnline: document.getElementById("kpiOnline"),
         kpiTotal: document.getElementById("kpiTotal"),
         kpiCmds: document.getElementById("kpiCmds"),
@@ -273,8 +351,15 @@
       }
 
       function showError(msg) {
+        el.loginOk.classList.add("hidden");
         el.loginError.textContent = msg;
         el.loginError.classList.remove("hidden");
+      }
+
+      function showOk(msg) {
+        el.loginError.classList.add("hidden");
+        el.loginOk.textContent = msg;
+        el.loginOk.classList.remove("hidden");
       }
 
       function setLoggedOut() {
@@ -282,8 +367,10 @@
         sessionStorage.removeItem(SESSION_KEY);
         if (timer) clearInterval(timer);
         el.loginView.classList.remove("hidden");
+        el.recoveryView.classList.add("hidden");
         el.dashView.classList.add("hidden");
         el.btnLogout.classList.add("hidden");
+        el.btnOpenChangePass.classList.add("hidden");
         el.ownerBadge.className = "chip chip-muted";
         el.ownerBadge.textContent = "Locked";
       }
@@ -292,8 +379,10 @@
         session = sess;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
         el.loginView.classList.add("hidden");
+        el.recoveryView.classList.add("hidden");
         el.dashView.classList.remove("hidden");
         el.btnLogout.classList.remove("hidden");
+        el.btnOpenChangePass.classList.remove("hidden");
         el.ownerBadge.className = "chip";
         el.ownerBadge.textContent = sess.user?.email || "Owner Verified";
         loadUsers();
@@ -399,9 +488,106 @@
         });
       }
 
+      async function updatePasswordWithToken(token, newPassword) {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: "PUT",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ password: newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.msg || data.error_description || "Password update failed");
+        return data;
+      }
+
+      el.btnForgotPass.addEventListener("click", async function () {
+        const email = el.emailInput.value.trim();
+        if (!email) { showError("Pahle Admin Email enter karein."); return; }
+        el.btnForgotPass.disabled = true;
+        try {
+          const redirect = window.location.origin + window.location.pathname;
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email, redirect_to: redirect })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.msg || data.error_description || "Reset email failed");
+          showOk("Password reset link " + email + " par bhej diya gaya hai! Inbox/Spam check karein.");
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          el.btnForgotPass.disabled = false;
+        }
+      });
+
+      el.recoveryForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        el.recError.classList.add("hidden");
+        const p1 = el.recPass1.value;
+        const p2 = el.recPass2.value;
+        if (p1 !== p2) {
+          el.recError.textContent = "Dono passwords match nahi kar rahe.";
+          el.recError.classList.remove("hidden");
+          return;
+        }
+        el.btnSaveRecPass.disabled = true;
+        try {
+          const user = await updatePasswordWithToken(recoveryToken, p1);
+          await verifyAdminAndFetch(recoveryToken);
+          history.replaceState(null, "", window.location.pathname);
+          setLoggedIn({ access_token: recoveryToken, user: user });
+        } catch (err) {
+          el.recError.textContent = err.message;
+          el.recError.classList.remove("hidden");
+        } finally {
+          el.btnSaveRecPass.disabled = false;
+        }
+      });
+
+      el.btnOpenChangePass.addEventListener("click", function () {
+        el.cpMsg.classList.add("hidden");
+        el.newPass1.value = "";
+        el.newPass2.value = "";
+        el.changePassModal.classList.remove("hidden");
+      });
+      el.btnCloseCp.addEventListener("click", function () {
+        el.changePassModal.classList.add("hidden");
+      });
+      el.changePassForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        el.cpMsg.classList.add("hidden");
+        const p1 = el.newPass1.value;
+        const p2 = el.newPass2.value;
+        if (p1 !== p2) {
+          el.cpMsg.className = "err-msg";
+          el.cpMsg.textContent = "Dono passwords match nahi kar rahe.";
+          el.cpMsg.classList.remove("hidden");
+          return;
+        }
+        el.btnSubmitCp.disabled = true;
+        try {
+          await updatePasswordWithToken(session.access_token, p1);
+          el.cpMsg.className = "ok-msg";
+          el.cpMsg.textContent = "Password successfully updated!";
+          el.cpMsg.classList.remove("hidden");
+          setTimeout(() => el.changePassModal.classList.add("hidden"), 1000);
+        } catch (err) {
+          el.cpMsg.className = "err-msg";
+          el.cpMsg.textContent = err.message;
+          el.cpMsg.classList.remove("hidden");
+        } finally {
+          el.btnSubmitCp.disabled = false;
+        }
+      });
+
       el.loginForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         el.loginError.classList.add("hidden");
+        el.loginOk.classList.add("hidden");
         el.btnLogin.disabled = true;
         el.btnLogin.textContent = "Signing in...";
         try {
@@ -420,7 +606,6 @@
           if (!authRes.ok || !authData.access_token) {
             throw new Error(authData.error_description || authData.msg || "Invalid login credentials");
           }
-          // Verify admin table check by querying active users directly (RLS enforces admin_users)
           await verifyAdminAndFetch(authData.access_token);
           setLoggedIn(authData);
         } catch (err) {
@@ -434,6 +619,19 @@
       el.btnLogout.addEventListener("click", setLoggedOut);
       el.btnRefresh.addEventListener("click", loadUsers);
       el.searchInput.addEventListener("input", renderRows);
+
+      // Check URL hash for Supabase recovery redirect (#access_token=...&type=recovery)
+      try {
+        const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+        const hashType = hashParams.get("type");
+        const hashToken = hashParams.get("access_token");
+        if (hashType === "recovery" && hashToken) {
+          recoveryToken = hashToken;
+          el.loginView.classList.add("hidden");
+          el.recoveryView.classList.remove("hidden");
+          return;
+        }
+      } catch (e) {}
 
       try {
         const saved = sessionStorage.getItem(SESSION_KEY);
