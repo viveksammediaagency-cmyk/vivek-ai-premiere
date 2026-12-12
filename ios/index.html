@@ -70,9 +70,6 @@
     <span class="pill">iOS Live</span>
   </header>
 
-  <div id="iosInstallTip" class="banner hidden">
-    📲 <strong>iPhone Home Screen App banayein:</strong> Safari mein niche <strong>Share (↑)</strong> dabakar <strong>"Add to Home Screen"</strong> karein — aapki photo icon ke saath app save ho jayega!
-  </div>
   <div id="remoteBanner" class="banner hidden"></div>
 
   <!-- Tab 1: Active PCs & Wi-Fi Links -->
@@ -139,7 +136,7 @@
     <div class="card">
       <div class="card-hd">
         <div class="card-title">Online Live Auto-Update</div>
-        <span class="pill">v1.0.0</span>
+        <span class="pill">v1.0.1</span>
       </div>
       <div class="sub">Yeh iPhone Web App har open par automatic latest UI, features, aur photo/logo update pull karta hai.</div>
       <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="location.reload(true)">Refresh Latest Update</button>
@@ -299,7 +296,6 @@ function saveDirectUrl() {
 window.addEventListener("DOMContentLoaded", ()=>{
   $("emojiBar").innerHTML = EMOJIS.map((e)=>`<span class="emoji-btn" onclick="$('chatInput').value+='${e}'">${e}</span>`).join("");
   $("editorNameInput").value = editorName;
-  if (!window.navigator.standalone) $("iosInstallTip").classList.remove("hidden");
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
   sendHeartbeat(); refreshPeers(); syncConfig(); syncChat();
   setInterval(syncChat, 3500);

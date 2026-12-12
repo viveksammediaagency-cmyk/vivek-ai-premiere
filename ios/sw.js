@@ -1,4 +1,4 @@
-const CACHE_NAME = "vivek-ios-v1";
+const CACHE_NAME = "vivek-ios-v2";
 self.addEventListener("install", (e) => {
   self.skipWaiting();
 });
