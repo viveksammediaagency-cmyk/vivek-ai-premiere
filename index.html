@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VIVEK AI • Owner Team Monitor</title>
+  <title>VIVEK • Owner Command Center (MediaGrab + VIVEK AI)</title>
   <style>
     :root {
       --bg: #08090e;
       --card: rgba(20, 22, 32, 0.84);
+      --card-soft: rgba(14, 16, 24, 0.72);
       --border: rgba(255, 255, 255, 0.09);
       --text: #f3f4f8;
       --muted: #8b92a8;
@@ -36,13 +37,13 @@
     }
     @keyframes drift { to { transform: translate(36px, 36px); } }
     .orb {
-      position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.22; pointer-events: none; z-index: 0;
+      position: fixed; border-radius: 50%; filter: blur(85px); opacity: 0.22; pointer-events: none; z-index: 0;
     }
-    .orb-1 { width: 320px; height: 320px; background: var(--accent); top: -80px; left: -60px; }
-    .orb-2 { width: 300px; height: 300px; background: var(--cyan); bottom: -80px; right: -60px; }
+    .orb-1 { width: 340px; height: 340px; background: var(--accent); top: -90px; left: -70px; }
+    .orb-2 { width: 320px; height: 320px; background: var(--cyan); bottom: -90px; right: -70px; }
 
     .wrap {
-      position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px;
+      position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; padding: 26px 20px 64px;
     }
     .glass {
       background: var(--card);
@@ -53,48 +54,74 @@
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 16px 22px; margin-bottom: 20px; flex-wrap: wrap;
+      padding: 16px 22px; margin-bottom: 18px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 14px; }
     .logo-badge {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 46px; height: 46px; border-radius: 13px; overflow: hidden; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), var(--cyan));
       display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 16px; letter-spacing: 0.5px; color: #fff;
-      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.42);
+      border: 1px solid rgba(255,255,255,0.2);
     }
-    .brand h1 { font-size: 18px; letter-spacing: 0.4px; }
-    .brand p { font-size: 12px; color: var(--muted); }
+    .logo-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand h1 { font-size: 18px; letter-spacing: 0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
     .chip {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
       background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .chip-warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
     .chip-err { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239,68,68,0.35); }
     .chip-muted { background: rgba(255,255,255,0.06); color: var(--muted); border-color: var(--border); }
+    .chip-indigo { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; border-color: rgba(99,102,241,0.36); }
 
     .login-box {
-      max-width: 420px; margin: 60px auto; padding: 28px;
+      max-width: 440px; margin: 52px auto; padding: 28px;
       display: flex; flex-direction: column; gap: 16px;
+      animation: fadeUp .25s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .login-box h2 { font-size: 20px; }
-    .login-box p { font-size: 13px; color: var(--muted); }
+    .login-box p { font-size: 13px; color: var(--muted); line-height: 1.45; }
     label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
-    input[type="email"], input[type="password"], input[type="search"] {
-      width: 100%; padding: 11px 14px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(10, 12, 18, 0.85);
-      color: var(--text); font-size: 13px; outline: none;
+    input[type="email"], input[type="password"], input[type="text"], input[type="search"], textarea {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(10, 12, 18, 0.88);
+      color: var(--text); font-size: 13px; outline: none; font-family: inherit;
     }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+    input[type="color"] {
+      height: 38px; width: 64px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(10,12,18,0.9); cursor: pointer; padding: 2px;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+
+    .pwd-wrap { display: flex; gap: 8px; align-items: center; }
+    .pwd-wrap input { flex: 1; }
 
     .btn {
-      border: 0; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: transform .15s ease, opacity .15s ease;
+      border: 0; border-radius: 10px; padding: 10px 15px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: transform .14s ease, opacity .14s ease, background .14s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:hover { transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 6px 11px; font-size: 11px; border-radius: 8px; }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff;
       box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+    .btn-cyan {
+      background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.28);
+    }
+    .btn-ok {
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3);
     }
     .btn-ghost {
       background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
@@ -104,22 +131,38 @@
     }
     .btn-link:hover { text-decoration: underline; }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.25);
-      padding: 5px 10px; font-size: 11px;
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.28);
     }
 
     .err-msg {
-      padding: 10px 12px; border-radius: 10px; font-size: 12px;
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 1.4;
       background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5;
     }
     .ok-msg {
-      padding: 10px 12px; border-radius: 10px; font-size: 12px;
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 1.4;
       background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7;
     }
     .hidden { display: none !important; }
 
+    /* Switcher Tabs */
+    .nav-tabs {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 18px; padding: 8px; border-radius: 14px;
+    }
+    .nav-tab {
+      border: 1px solid transparent; border-radius: 10px; padding: 10px 18px;
+      background: transparent; color: var(--muted); font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav-tab.active {
+      color: #fff; background: linear-gradient(135deg, rgba(99,102,241,0.34), rgba(34,211,238,0.18));
+      border-color: rgba(99,102,241,0.45);
+      box-shadow: 0 4px 18px rgba(99, 102, 241, 0.25);
+    }
+
     .kpis {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 14px; margin-bottom: 18px;
     }
     .kpi { padding: 18px 20px; }
@@ -130,24 +173,114 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; padding: 14px 18px; margin-bottom: 14px;
     }
-    .toolbar input[type="search"] { max-width: 320px; }
+    .toolbar input[type="search"] { max-width: 340px; }
     .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; margin-bottom: 18px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    th, td { text-align: left; padding: 12px 15px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); white-space: nowrap; }
     tr:last-child td { border-bottom: 0; }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
     .sub { font-size: 11px; color: var(--muted); }
-    .proj { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
-    .empty { text-align: center; padding: 44px 20px; color: var(--muted); }
+    .proj { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
 
+    .split-grid {
+      display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 18px;
+    }
+    @media (max-width: 960px) { .split-grid { grid-template-columns: 1fr; } }
+
+    .panel-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .panel-head h3 { font-size: 15px; font-weight: 700; }
+
+    /* Chat */
+    .chat-box {
+      height: 360px; overflow-y: auto; padding: 12px;
+      border-radius: 12px; background: var(--card-soft); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .msg {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07);
+      font-size: 12.5px; position: relative;
+    }
+    .msg.admin {
+      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(34,211,238,0.08));
+      border-color: rgba(99,102,241,0.34);
+    }
+    .msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .msg-sender { font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+    .msg-time { font-size: 10.5px; color: var(--muted); }
+    .msg-quote {
+      border-left: 2px solid var(--accent); padding-left: 8px; margin-bottom: 6px;
+      font-size: 11px; color: var(--muted);
+    }
+    .msg-body { line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .msg-file { margin-top: 7px; display: flex; flex-direction: column; gap: 5px; }
+    .msg-thumb { max-width: 190px; max-height: 130px; border-radius: 8px; border: 1px solid var(--border); object-fit: cover; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 7px; }
+
+    .reply-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(99,102,241,0.14); border: 1px solid rgba(99,102,241,0.34);
+      font-size: 12px; color: #c7d2fe;
+    }
+    .emoji-bar {
+      display: flex; flex-wrap: wrap; gap: 5px; padding: 8px;
+      border-radius: 10px; background: rgba(10,12,18,0.92); border: 1px solid var(--border);
+    }
+    .emoji-btn {
+      background: rgba(255,255,255,0.05); border: 1px solid transparent; border-radius: 8px;
+      padding: 5px 8px; font-size: 16px; cursor: pointer; line-height: 1;
+    }
+    .emoji-btn:hover { background: rgba(99,102,241,0.22); border-color: rgba(99,102,241,0.4); }
+
+    .chat-compose { display: flex; gap: 8px; align-items: center; }
+    .chat-compose input { flex: 1; }
+
+    /* Remote Branding */
+    .avatar-preview {
+      width: 58px; height: 58px; border-radius: 14px; object-fit: cover;
+      border: 2px solid rgba(99,102,241,0.45); background: rgba(10,12,18,0.9);
+      flex-shrink: 0;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 10px;
+      background: var(--card-soft); border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .toggle-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(5, 6, 10, 0.78); backdrop-filter: blur(8px);
-      z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px;
+      z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-    .modal-card { width: 100%; max-width: 400px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-card {
+      width: 100%; max-width: 460px; padding: 24px; display: flex; flex-direction: column; gap: 14px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .kv-grid {
+      display: grid; grid-template-columns: 138px 1fr; gap: 7px 10px;
+      font-size: 12.5px; padding: 12px; border-radius: 10px;
+      background: var(--card-soft); border: 1px solid var(--border);
+    }
+    .kv-grid div:nth-child(odd) { color: var(--muted); }
+    .kv-grid div:nth-child(even) { color: var(--text); word-break: break-all; }
+
+    .subbox {
+      padding: 12px; border-radius: 12px; background: var(--card-soft);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 9px;
+    }
   </style>
 </head>
 <body>
@@ -156,18 +289,20 @@
   <div class="orb orb-2"></div>
 
   <div class="wrap">
+    <!-- Topbar -->
     <header class="topbar glass">
       <div class="brand">
-        <div class="logo-badge">VA</div>
+        <div class="logo-badge" id="topLogoBadge">VA</div>
         <div>
-          <h1>VIVEK AI • Owner Command Center</h1>
-          <p>By Vivek • Private Team Activity &amp; Premiere Pro AI Telemetry</p>
+          <h1>VIVEK • Owner Command Center</h1>
+          <p>MediaGrab + VIVEK AI • Private Team Tracker, Live Chat &amp; Remote Control</p>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
         <span id="ownerBadge" class="chip chip-muted">Locked</span>
-        <button id="btnOpenChangePass" class="btn btn-ghost hidden">Change Password</button>
-        <button id="btnLogout" class="btn btn-ghost hidden">Logout</button>
+        <button id="btnRefresh" class="btn btn-ghost btn-sm hidden">Refresh Now</button>
+        <button id="btnOpenChangePass" class="btn btn-ghost btn-sm hidden">Change Password</button>
+        <button id="btnLogout" class="btn btn-ghost btn-sm hidden">Logout</button>
       </div>
     </header>
 
@@ -175,7 +310,7 @@
     <section id="loginView" class="login-box glass">
       <div>
         <h2>Owner Sign In</h2>
-        <p>Sirf Vivek (Admin) apni Supabase admin email &amp; password se active team users dekh sakte hain.</p>
+        <p>Sirf Vivek (Admin) apni Supabase admin email &amp; password se MediaGrab + VIVEK AI team control open kar sakte hain.</p>
       </div>
       <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
@@ -184,22 +319,36 @@
         </div>
         <div>
           <label for="passInput">Password</label>
-          <input id="passInput" type="password" required placeholder="••••••••" />
+          <div class="pwd-wrap">
+            <input id="passInput" type="password" required placeholder="••••••••" />
+            <button type="button" id="togglePwdBtn" class="btn btn-ghost btn-sm">Show</button>
+          </div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <button type="button" id="btnForgotPass" class="btn-link">Forgot Password?</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnForgotPass" class="btn-link">Forgot Password? Reset Email Bhejein</button>
+          <button type="button" id="btnToggleTokenBox" class="btn-link">Reset Link / Token Paste?</button>
         </div>
+
+        <div id="tokenResetBox" class="subbox hidden">
+          <div style="font-size:12px;color:#c7d2fe;font-weight:600;">Email wale Reset Link se Password Set karein</div>
+          <input id="recoveryUrlInput" type="text" placeholder="Email link ya access_token yahan paste karein..." />
+          <div style="display:flex;gap:8px;">
+            <input id="tokenNewPwd" type="password" placeholder="Naya Password (min 8 chars)" />
+            <button type="button" id="btnApplyTokenReset" class="btn btn-cyan btn-sm">Set</button>
+          </div>
+        </div>
+
         <div id="loginError" class="err-msg hidden"></div>
         <div id="loginOk" class="ok-msg hidden"></div>
-        <button type="submit" class="btn btn-primary" id="btnLogin">Sign In to Dashboard</button>
+        <button type="submit" class="btn btn-primary" id="btnLogin">Sign In to Command Center</button>
       </form>
     </section>
 
-    <!-- Set New Password (Recovery Link) Screen -->
+    <!-- Recovery Email Link Handler View -->
     <section id="recoveryView" class="login-box glass hidden">
       <div>
-        <h2>Set New Password</h2>
-        <p>Apna naya Admin Password enter karein aur seedha dashboard me login ho jayein.</p>
+        <h2>Set New Admin Password</h2>
+        <p>Apna naya password dalein aur seedha Owner Command Center mein login ho jayein.</p>
       </div>
       <form id="recoveryForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
@@ -207,7 +356,7 @@
           <input id="recPass1" type="password" required minlength="8" placeholder="New strong password" />
         </div>
         <div>
-          <label for="recPass2">Confirm Password</label>
+          <label for="recPass2">Confirm New Password</label>
           <input id="recPass2" type="password" required minlength="8" placeholder="Repeat password" />
         </div>
         <div id="recError" class="err-msg hidden"></div>
@@ -215,60 +364,229 @@
       </form>
     </section>
 
-    <!-- Live Team Monitor -->
+    <!-- Main Unified Dashboard -->
     <main id="dashView" class="hidden">
-      <section class="kpis">
-        <div class="kpi glass">
-          <div class="lbl">Online Now (&le; 5 min)</div>
-          <div class="val" id="kpiOnline" style="color:#34d399;">0</div>
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs glass">
+        <button type="button" class="nav-tab active" id="tabBtnMediaGrab">MediaGrab Control <span class="chip chip-indigo" id="tabBadgeMg">0</span></button>
+        <button type="button" class="nav-tab" id="tabBtnVivekAi">VIVEK AI Monitor <span class="chip" id="tabBadgeAi">0</span></button>
+        <span id="lastRefresh" class="sub" style="margin-left:auto;padding-right:8px;">Syncing...</span>
+      </nav>
+
+      <!-- TAB 1: MEDIAGRAB CONTROL -->
+      <section id="tabMediaGrab">
+        <div class="kpis">
+          <div class="kpi glass">
+            <div class="lbl">MediaGrab Registered Users</div>
+            <div class="val" id="mgTotal">0</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lbl">Online Now (&le; 2 min)</div>
+            <div class="val" id="mgOnline" style="color:#34d399;">0</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lbl">Windows / Mac</div>
+            <div class="val" id="mgWinMac" style="color:#a5b4fc;">0 / 0</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lbl">Total Downloads</div>
+            <div class="val" id="mgDownloads" style="color:#22d3ee;">0</div>
+          </div>
         </div>
-        <div class="kpi glass">
-          <div class="lbl">Total Registered PCs</div>
-          <div class="val" id="kpiTotal">0</div>
+
+        <div class="toolbar glass">
+          <input id="mgSearch" type="search" placeholder="Search username, computer, OS, platform, note..." />
+          <div class="toolbar-right">
+            <span class="sub">Auto-sync: 5s</span>
+          </div>
         </div>
-        <div class="kpi glass">
-          <div class="lbl">Total AI Commands</div>
-          <div class="val" id="kpiCmds" style="color:#22d3ee;">0</div>
+
+        <div class="glass table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username &amp; Note</th>
+                <th>Computer / Account / OS</th>
+                <th>Plugin &amp; Helper</th>
+                <th>Downloads &amp; Activity</th>
+                <th>Status &amp; Last Seen</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mgBody"></tbody>
+          </table>
+          <div id="mgEmpty" class="empty hidden">Koi MediaGrab user abhi filter se match nahi hua.</div>
         </div>
-        <div class="kpi glass">
-          <div class="lbl">Tamper Alerts</div>
-          <div class="val" id="kpiTamper" style="color:#f87171;">0</div>
+
+        <div class="split-grid">
+          <!-- Left: Live Team Chat -->
+          <div class="panel-card glass">
+            <div class="panel-head">
+              <h3>Live Team Chat (Owner Console)</h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" id="admSoundBtn" class="btn btn-cyan btn-sm">Sound: ON</button>
+              </div>
+            </div>
+
+            <div id="chatBox" class="chat-box"></div>
+
+            <div id="admReplyBar" class="reply-bar hidden">
+              <span id="admReplyText">Replying...</span>
+              <button type="button" id="admCancelReply" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+
+            <div id="admEmojiBar" class="emoji-bar hidden"></div>
+
+            <div class="chat-compose">
+              <button type="button" id="admEmojiBtn" class="btn btn-ghost btn-sm" title="Emojis">😊</button>
+              <button type="button" id="admAttachBtn" class="btn btn-ghost btn-sm" title="Send File / Photo">📎</button>
+              <input id="admFileInput" type="file" class="hidden" />
+              <input id="chatInput" type="text" placeholder="Sabhi editors ko message bhejein..." />
+              <button type="button" id="sendChatBtn" class="btn btn-primary btn-sm">Send</button>
+            </div>
+            <div id="chatStatus" class="sub"></div>
+          </div>
+
+          <!-- Right: Remote Branding & Global Lock -->
+          <div class="panel-card glass">
+            <div class="panel-head">
+              <h3>Remote Branding, Photo &amp; Global Lock</h3>
+              <span class="chip chip-muted">Live Push</span>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <img id="previewAvatar" class="avatar-preview" alt="Logo" />
+              <div style="flex:1;min-width:180px;">
+                <label for="photoFile">Upload Naya Photo (Auto Sync All PC/Mac)</label>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <input id="photoFile" type="file" accept="image/*" style="flex:1;min-width:140px;font-size:12px;color:var(--muted);" />
+                  <button type="button" id="uploadPhotoBtn" class="btn btn-cyan btn-sm">Upload</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="cfgLogoUrl">Logo / Photo URL</label>
+              <input id="cfgLogoUrl" type="text" placeholder="https://..." />
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label for="cfgTitle">Plugin Title</label>
+                <input id="cfgTitle" type="text" placeholder="VIVEK EDITOR" />
+              </div>
+              <div>
+                <label for="cfgSub">Subtitle</label>
+                <input id="cfgSub" type="text" placeholder="MEDIAGRAB · PREMIERE PRO" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;align-items:flex-end;">
+              <div>
+                <label for="cfgColor">Accent</label>
+                <input id="cfgColor" type="color" value="#6366f1" />
+              </div>
+              <div style="flex:1;">
+                <label for="cfgBanner">Live Top Banner (Optional)</label>
+                <input id="cfgBanner" type="text" placeholder="Optional announcement for all editors..." />
+              </div>
+            </div>
+
+            <label class="toggle-row" for="cfgEnabled">
+              <span><strong>Plugin Globally Enabled</strong><br><span class="sub">Off karne par sabhi users ki screen lock ho jayegi</span></span>
+              <input id="cfgEnabled" type="checkbox" checked />
+            </label>
+
+            <div>
+              <label for="cfgLockMsg">Lock Message (If Disabled)</label>
+              <input id="cfgLockMsg" type="text" placeholder="Plugin maintenance par hai..." />
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span id="cfgStatus" class="sub"></span>
+              <button type="button" id="saveCfgBtn" class="btn btn-primary">Push Live Update</button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="toolbar glass">
-        <input id="searchInput" type="search" placeholder="Search user, PC, OS, or project..." />
-        <div class="toolbar-right">
-          <span id="lastRefresh" class="sub">Updating...</span>
-          <button id="btnRefresh" class="btn btn-ghost">Refresh Now</button>
+      <!-- TAB 2: VIVEK AI MONITOR -->
+      <section id="tabVivekAi" class="hidden">
+        <div class="kpis">
+          <div class="kpi glass">
+            <div class="lbl">Online Now (&le; 5 min)</div>
+            <div class="val" id="aiOnline" style="color:#34d399;">0</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lbl">Total Registered PCs</div>
+            <div class="val" id="aiTotal">0</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lbl">Total AI Commands</div>
+            <div class="val" id="aiCmds" style="color:#22d3ee;">0</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lbl">Tamper Alerts</div>
+            <div class="val" id="aiTamper" style="color:#f87171;">0</div>
+          </div>
         </div>
-      </section>
 
-      <section class="glass table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Editor / PC</th>
-              <th>OS &amp; Version</th>
-              <th>Premiere Pro</th>
-              <th>Project / Sequence</th>
-              <th>AI Edits</th>
-              <th>Last Seen</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="usersTbody"></tbody>
-        </table>
-        <div id="emptyState" class="empty hidden">Abhi koi active team user report nahi hua hai. Premiere Pro me VIVEK AI panel kholte hi yahan dikhne lagega.</div>
+        <div class="toolbar glass">
+          <input id="aiSearch" type="search" placeholder="Search editor, PC, OS, Premiere, or project..." />
+          <div class="toolbar-right">
+            <span class="sub">Live Supabase `vivek_ai_active_users`</span>
+          </div>
+        </div>
+
+        <div class="glass table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Editor / PC</th>
+                <th>OS &amp; Version</th>
+                <th>Premiere Pro</th>
+                <th>Project / Sequence</th>
+                <th>AI Edits</th>
+                <th>Last Seen</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="aiBody"></tbody>
+          </table>
+          <div id="aiEmpty" class="empty hidden">Abhi koi VIVEK AI team user report nahi hua hai.</div>
+        </div>
       </section>
     </main>
   </div>
 
-  <!-- Change Password Modal (Inside Dashboard) -->
-  <div id="changePassModal" class="modal-backdrop hidden">
+  <!-- User Details Modal (MediaGrab) -->
+  <div id="userModal" class="modal-backdrop hidden">
     <div class="modal-card glass">
-      <h3>Change Admin Password</h3>
+      <div class="panel-head">
+        <h3 id="umTitle">User Details</h3>
+        <button type="button" id="umClose" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div id="umDetails" class="kv-grid"></div>
+      <div>
+        <label for="umNote">Admin Note / Real Name Tag</label>
+        <input id="umNote" type="text" placeholder="e.g. Ragini PC-2 / Freelancer" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" id="umSaveNote" class="btn btn-primary btn-sm">Save Note</button>
+        <button type="button" id="umToggleBlock" class="btn btn-danger btn-sm">Block User</button>
+        <button type="button" id="umRemove" class="btn btn-ghost btn-sm">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Admin Password Modal -->
+  <div id="changePassModal" class="modal-backdrop hidden">
+    <div class="modal-card glass" style="max-width:410px;">
+      <div class="panel-head">
+        <h3>Change Admin Password</h3>
+        <button type="button" id="btnCloseCp" class="btn btn-ghost btn-sm">Cancel</button>
+      </div>
       <form id="changePassForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
           <label for="newPass1">New Password (min 8 chars)</label>
@@ -280,7 +598,6 @@
         </div>
         <div id="cpMsg" class="err-msg hidden"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" id="btnCloseCp" class="btn btn-ghost">Cancel</button>
           <button type="submit" id="btnSubmitCp" class="btn btn-primary">Update Password</button>
         </div>
       </form>
@@ -289,175 +606,363 @@
 
   <script>
     (function () {
-      const SUPABASE_URL = "https://oiahrdplhogbvtryvzju.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_mkNpRqT0ZWmjivKHCOiUfA_qkN2ATYy";
-      const SESSION_KEY = "vivek_ai_admin_session_v1";
+      const SB_URL = "https://oiahrdplhogbvtryvzju.supabase.co";
+      const SB_KEY = "sb_publishable_mkNpRqT0ZWmjivKHCOiUfA_qkN2ATYy";
+      const SESSION_KEY = "ve_admin_session";
+      const EMOJIS = ["😀","😂","🔥","❤️","👍","🎬","✨","👏","🙏","💯","😍","🤝","🎉","🚀","⚡","✅"];
+      const $ = (id) => document.getElementById(id);
 
       let session = null;
-      let recoveryToken = null;
-      let allRows = [];
-      let timer = null;
+      let recoveryToken = "";
+      let activeTab = "mg";
+      let mgDevices = [];
+      let aiUsers = [];
+      let selectedDevice = null;
+      let admReply = null;
+      let admSoundOn = true;
+      let lastChatId = 0;
+      let loadedChatOnce = false;
+      let pollTimer = null;
 
-      const el = {
-        ownerBadge: document.getElementById("ownerBadge"),
-        btnLogout: document.getElementById("btnLogout"),
-        btnOpenChangePass: document.getElementById("btnOpenChangePass"),
-        loginView: document.getElementById("loginView"),
-        recoveryView: document.getElementById("recoveryView"),
-        dashView: document.getElementById("dashView"),
-        loginForm: document.getElementById("loginForm"),
-        emailInput: document.getElementById("emailInput"),
-        passInput: document.getElementById("passInput"),
-        btnForgotPass: document.getElementById("btnForgotPass"),
-        loginError: document.getElementById("loginError"),
-        loginOk: document.getElementById("loginOk"),
-        btnLogin: document.getElementById("btnLogin"),
-        recoveryForm: document.getElementById("recoveryForm"),
-        recPass1: document.getElementById("recPass1"),
-        recPass2: document.getElementById("recPass2"),
-        recError: document.getElementById("recError"),
-        btnSaveRecPass: document.getElementById("btnSaveRecPass"),
-        changePassModal: document.getElementById("changePassModal"),
-        changePassForm: document.getElementById("changePassForm"),
-        newPass1: document.getElementById("newPass1"),
-        newPass2: document.getElementById("newPass2"),
-        cpMsg: document.getElementById("cpMsg"),
-        btnCloseCp: document.getElementById("btnCloseCp"),
-        btnSubmitCp: document.getElementById("btnSubmitCp"),
-        kpiOnline: document.getElementById("kpiOnline"),
-        kpiTotal: document.getElementById("kpiTotal"),
-        kpiCmds: document.getElementById("kpiCmds"),
-        kpiTamper: document.getElementById("kpiTamper"),
-        searchInput: document.getElementById("searchInput"),
-        lastRefresh: document.getElementById("lastRefresh"),
-        btnRefresh: document.getElementById("btnRefresh"),
-        usersTbody: document.getElementById("usersTbody"),
-        emptyState: document.getElementById("emptyState")
-      };
+      try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || "null");
+      } catch {}
+      try { admSoundOn = (localStorage.getItem("ve_adm_sound") !== "off"); } catch {}
 
       function esc(s) {
-        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       }
 
       function relTime(iso) {
         if (!iso) return "-";
         const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
         if (sec < 60) return sec + "s ago";
-        const min = Math.floor(sec / 60);
-        if (min < 60) return min + "m ago";
-        const hr = Math.floor(min / 60);
-        if (hr < 24) return hr + "h ago";
-        return Math.floor(hr / 24) + "d ago";
+        if (sec < 3600) return Math.floor(sec / 60) + "m ago";
+        if (sec < 86400) return Math.floor(sec / 3600) + "h ago";
+        return Math.floor(sec / 86400) + "d ago";
       }
 
-      function showError(msg) {
-        el.loginOk.classList.add("hidden");
-        el.loginError.textContent = msg;
-        el.loginError.classList.remove("hidden");
-      }
-
-      function showOk(msg) {
-        el.loginError.classList.add("hidden");
-        el.loginOk.textContent = msg;
-        el.loginOk.classList.remove("hidden");
-      }
-
-      function setLoggedOut() {
-        session = null;
-        sessionStorage.removeItem(SESSION_KEY);
-        if (timer) clearInterval(timer);
-        el.loginView.classList.remove("hidden");
-        el.recoveryView.classList.add("hidden");
-        el.dashView.classList.add("hidden");
-        el.btnLogout.classList.add("hidden");
-        el.btnOpenChangePass.classList.add("hidden");
-        el.ownerBadge.className = "chip chip-muted";
-        el.ownerBadge.textContent = "Locked";
-      }
-
-      function setLoggedIn(sess) {
-        session = sess;
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
-        el.loginView.classList.add("hidden");
-        el.recoveryView.classList.add("hidden");
-        el.dashView.classList.remove("hidden");
-        el.btnLogout.classList.remove("hidden");
-        el.btnOpenChangePass.classList.remove("hidden");
-        el.ownerBadge.className = "chip";
-        el.ownerBadge.textContent = sess.user?.email || "Owner Verified";
-        loadUsers();
-        if (timer) clearInterval(timer);
-        timer = setInterval(loadUsers, 10000);
-      }
-
-      async function verifyAdminAndFetch(accessToken) {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/vivek_ai_active_users?select=*&order=last_seen.desc`, {
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + accessToken
-          }
-        });
-        if (res.status === 401 || res.status === 403) {
-          throw new Error("Unauthorized: Admin access required.");
-        }
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error("API error (" + res.status + "): " + txt);
-        }
-        return res.json();
-      }
-
-      async function loadUsers() {
-        if (!session?.access_token) return;
+      function saveSession(s) {
+        session = s;
         try {
-          allRows = await verifyAdminAndFetch(session.access_token);
-          renderRows();
-          el.lastRefresh.textContent = "Synced " + new Date().toLocaleTimeString();
-        } catch (err) {
-          el.lastRefresh.textContent = "Sync error: " + err.message;
-          if (String(err.message).includes("Unauthorized")) {
-            setLoggedOut();
-            showError("Session expired ya Admin permission nahi hai.");
+          if (s) {
+            const raw = JSON.stringify(s);
+            localStorage.setItem(SESSION_KEY, raw);
+            sessionStorage.setItem(SESSION_KEY, raw);
+          } else {
+            localStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(SESSION_KEY);
           }
+        } catch {}
+      }
+
+      function setLoginMsg(type, msg) {
+        $("loginError").classList.add("hidden");
+        $("loginOk").classList.add("hidden");
+        if (!msg) return;
+        const el = type === "ok" ? $("loginOk") : $("loginError");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      function updateSoundBtn() {
+        const b = $("admSoundBtn");
+        b.textContent = admSoundOn ? "Sound: ON" : "Sound: OFF";
+        b.className = "btn btn-sm " + (admSoundOn ? "btn-cyan" : "btn-ghost");
+      }
+
+      function playAdmChime() {
+        if (!admSoundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          [[880, 0], [1318.5, 0.1]].forEach(([f, delay]) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.frequency.value = f;
+            g.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+            g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + delay + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + 0.2);
+          });
+        } catch {}
+      }
+
+      async function api(path, opts = {}) {
+        const headers = Object.assign({ "apikey": SB_KEY, "Content-Type": "application/json" }, opts.headers || {});
+        if (session && session.access_token) headers["Authorization"] = "Bearer " + session.access_token;
+        const resp = await fetch(SB_URL + path, Object.assign({}, opts, { headers }));
+        if (resp.status === 401 && session && session.refresh_token && !opts._retried) {
+          const ref = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+            method: "POST",
+            headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ refresh_token: session.refresh_token })
+          });
+          if (ref.ok) {
+            saveSession(await ref.json());
+            return api(path, Object.assign({}, opts, { _retried: true }));
+          } else {
+            showLoggedOut("Session expired. Dobara sign in karein.");
+          }
+        }
+        return resp;
+      }
+
+      function showLoggedOut(msg) {
+        saveSession(null);
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        $("loginView").classList.remove("hidden");
+        $("recoveryView").classList.add("hidden");
+        $("dashView").classList.add("hidden");
+        $("btnRefresh").classList.add("hidden");
+        $("btnOpenChangePass").classList.add("hidden");
+        $("btnLogout").classList.add("hidden");
+        $("ownerBadge").className = "chip chip-muted";
+        $("ownerBadge").textContent = "Locked";
+        if (msg) setLoginMsg("err", msg);
+      }
+
+      function showDashboard() {
+        $("loginView").classList.add("hidden");
+        $("recoveryView").classList.add("hidden");
+        $("dashView").classList.remove("hidden");
+        $("btnRefresh").classList.remove("hidden");
+        $("btnOpenChangePass").classList.remove("hidden");
+        $("btnLogout").classList.remove("hidden");
+        $("ownerBadge").className = "chip";
+        $("ownerBadge").textContent = (session && session.user && session.user.email) || "Owner Verified";
+        loadAll();
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+          if (session && session.access_token) {
+            loadDevices();
+            loadChat();
+            loadVivekAiUsers();
+          }
+        }, 5000);
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        const isMg = tab === "mg";
+        $("tabBtnMediaGrab").classList.toggle("active", isMg);
+        $("tabBtnVivekAi").classList.toggle("active", !isMg);
+        $("tabMediaGrab").classList.toggle("hidden", !isMg);
+        $("tabVivekAi").classList.toggle("hidden", isMg);
+      }
+
+      function extractTokenFromInput(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        const m = s.match(/access_token=([^&\s#]+)/i);
+        if (m && m[1]) return decodeURIComponent(m[1]);
+        if (s.split(".").length === 3 && s.length > 40) return s;
+        return "";
+      }
+
+      async function verifyAdminAccess() {
+        const chk = await api("/rest/v1/admin_users?select=user_id");
+        const rows = await chk.json().catch(() => []);
+        if (!chk.ok || !Array.isArray(rows) || rows.length === 0) {
+          throw new Error("Yeh account Admin list mein nahi hai.");
         }
       }
 
-      function renderRows() {
-        const q = (el.searchInput.value || "").trim().toLowerCase();
-        const filtered = allRows.filter(r => {
+      async function loadConfig() {
+        const r = await api("/rest/v1/app_config?id=eq.1&select=*");
+        const rows = await r.json().catch(() => []);
+        const c = rows && rows[0];
+        if (!c) return;
+        $("cfgLogoUrl").value = c.logo_url || "";
+        $("previewAvatar").src = c.logo_url || "";
+        if (c.logo_url) {
+          $("topLogoBadge").innerHTML = `<img src="${esc(c.logo_url)}" alt="Logo" />`;
+        }
+        $("cfgTitle").value = c.brand_title || "";
+        $("cfgSub").value = c.brand_subtitle || "";
+        $("cfgColor").value = /^#[0-9a-f]{6}$/i.test(c.accent_color || "") ? c.accent_color : "#6366f1";
+        $("cfgBanner").value = c.banner_text || "";
+        $("cfgEnabled").checked = Boolean(c.is_enabled);
+        $("cfgLockMsg").value = c.lock_message || "";
+      }
+
+      async function uploadPhoto() {
+        const file = $("photoFile").files && $("photoFile").files[0];
+        if (!file) { $("cfgStatus").textContent = "Pehle photo select karein."; return; }
+        $("cfgStatus").textContent = "Uploading photo...";
+        const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+        const objName = "logo_" + Date.now() + "." + ext;
+        const resp = await fetch(SB_URL + "/storage/v1/object/branding/" + objName, {
+          method: "POST",
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + session.access_token, "Content-Type": file.type || "image/png", "x-upsert": "true" },
+          body: file
+        });
+        if (!resp.ok) { $("cfgStatus").textContent = "Upload failed (HTTP " + resp.status + ")"; return; }
+        const pubUrl = SB_URL + "/storage/v1/object/public/branding/" + objName;
+        $("cfgLogoUrl").value = pubUrl;
+        $("previewAvatar").src = pubUrl;
+        $("topLogoBadge").innerHTML = `<img src="${esc(pubUrl)}" alt="Logo" />`;
+        await saveConfig();
+      }
+
+      async function saveConfig() {
+        $("cfgStatus").textContent = "Saving & pushing live...";
+        const payload = {
+          logo_url: $("cfgLogoUrl").value.trim(),
+          brand_title: $("cfgTitle").value.trim() || "VIVEK EDITOR",
+          brand_subtitle: $("cfgSub").value.trim() || "MEDIAGRAB · PREMIERE PRO",
+          accent_color: $("cfgColor").value,
+          banner_text: $("cfgBanner").value.trim(),
+          is_enabled: $("cfgEnabled").checked,
+          lock_message: $("cfgLockMsg").value.trim(),
+          updated_at: new Date().toISOString()
+        };
+        const resp = await api("/rest/v1/app_config?id=eq.1", {
+          method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload)
+        });
+        $("cfgStatus").textContent = resp.ok ? "Live update sabhi users par push ho gaya!" : ("Save error (HTTP " + resp.status + ")");
+      }
+
+      function renderDevices() {
+        const q = ($("mgSearch").value || "").toLowerCase().trim();
+        const filtered = mgDevices.filter((d) => {
           if (!q) return true;
-          const hay = [r.user_name, r.host_name, r.platform, r.project_name, r.sequence_name, r.app_version].join(" ").toLowerCase();
-          return hay.includes(q);
+          return [d.editor_name, d.device_id, d.host_name, d.account_name, d.os, d.os_detail, d.app_version, d.admin_note, d.last_platform]
+            .some((x) => String(x || "").toLowerCase().includes(q));
+        });
+        const now = Date.now();
+        let online = 0, win = 0, mac = 0, dlTotal = 0;
+        mgDevices.forEach((d) => {
+          if (now - new Date(d.last_seen).getTime() <= 120000) online++;
+          if ((d.os || "").toLowerCase().includes("win")) win++;
+          else if ((d.os || "").toLowerCase().includes("mac")) mac++;
+          dlTotal += Number(d.download_count || 0);
+        });
+        $("mgTotal").textContent = String(mgDevices.length);
+        $("tabBadgeMg").textContent = String(mgDevices.length);
+        $("mgOnline").textContent = String(online);
+        $("mgWinMac").textContent = win + " / " + mac;
+        $("mgDownloads").textContent = String(dlTotal);
+
+        const tb = $("mgBody");
+        tb.innerHTML = "";
+        $("mgEmpty").classList.toggle("hidden", filtered.length > 0);
+        filtered.forEach((d) => {
+          const isOnline = (now - new Date(d.last_seen).getTime()) <= 120000;
+          const statusHtml = d.is_blocked
+            ? '<span class="chip chip-err">BLOCKED</span>'
+            : (isOnline ? '<span class="chip">Online</span>' : '<span class="chip chip-muted">Offline</span>');
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${esc(d.editor_name)}</strong>${d.admin_note ? ' <span class="chip chip-indigo">' + esc(d.admin_note) + '</span>' : ''}<div class="sub">${esc(d.device_id)}</div></td>
+            <td><strong>${esc(d.host_name || "PC/Mac")}</strong>${d.account_name ? " (" + esc(d.account_name) + ")" : ""}<div class="sub">${esc(d.os_detail || d.os)}</div></td>
+            <td>Plugin v${esc(d.app_version)}${d.premiere_version ? " · Pr " + esc(d.premiere_version) : ""}<div class="sub">Helper: ${esc(d.helper_version || "N/A")}</div></td>
+            <td><strong>${Number(d.download_count || 0)}</strong> downloads<div class="sub">${esc(d.last_activity || "-")}${d.last_platform ? " (" + esc(d.last_platform) + ")" : ""}</div></td>
+            <td>${statusHtml}<div class="sub">${relTime(d.last_seen)}</div></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;"></td>
+          `;
+          const act = tr.lastElementChild;
+          const detBtn = document.createElement("button");
+          detBtn.className = "btn btn-cyan btn-sm";
+          detBtn.textContent = "Details";
+          detBtn.onclick = () => openUserModal(d);
+
+          const blkBtn = document.createElement("button");
+          blkBtn.className = "btn btn-sm " + (d.is_blocked ? "btn-ok" : "btn-danger");
+          blkBtn.textContent = d.is_blocked ? "Unblock" : "Block";
+          blkBtn.onclick = async () => {
+            await api("/rest/v1/devices?device_id=eq." + encodeURIComponent(d.device_id), {
+              method: "PATCH", body: JSON.stringify({ is_blocked: !d.is_blocked })
+            });
+            loadDevices();
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-ghost btn-sm";
+          delBtn.textContent = "Remove";
+          delBtn.onclick = async () => {
+            if (!confirm("Remove user '" + d.editor_name + "' from MediaGrab tracker?")) return;
+            await api("/rest/v1/devices?device_id=eq." + encodeURIComponent(d.device_id), { method: "DELETE" });
+            loadDevices();
+          };
+
+          act.appendChild(detBtn);
+          act.appendChild(blkBtn);
+          act.appendChild(delBtn);
+          tb.appendChild(tr);
+        });
+      }
+
+      async function loadDevices() {
+        const r = await api("/rest/v1/devices?select=*&order=last_seen.desc");
+        const rows = await r.json().catch(() => null);
+        if (!Array.isArray(rows)) return;
+        mgDevices = rows;
+        renderDevices();
+      }
+
+      function openUserModal(d) {
+        selectedDevice = d;
+        $("umTitle").textContent = (d.editor_name || "Editor") + " · Machine Details";
+        $("umNote").value = d.admin_note || "";
+        $("umToggleBlock").textContent = d.is_blocked ? "Unblock User" : "Block User";
+        $("umToggleBlock").className = "btn btn-sm " + (d.is_blocked ? "btn-ok" : "btn-danger");
+        const pairs = [
+          ["Username", d.editor_name],
+          ["Device ID", d.device_id],
+          ["Computer Name", d.host_name || "Pending v0.4.0+"],
+          ["OS User Account", d.account_name || "-"],
+          ["OS / Platform", d.os_detail || d.os || "-"],
+          ["Premiere Pro", d.premiere_version || "-"],
+          ["Plugin Version", "v" + (d.app_version || "?")],
+          ["Helper Status", d.helper_version || "-"],
+          ["Downloads Count", String(d.download_count || 0)],
+          ["Last Platform", d.last_platform || "-"],
+          ["Last Activity", d.last_activity || "-"],
+          ["First Registered", d.created_at ? new Date(d.created_at).toLocaleString() : "-"],
+          ["Last Seen", d.last_seen ? new Date(d.last_seen).toLocaleString() : "-"]
+        ];
+        $("umDetails").innerHTML = pairs.map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("");
+        $("userModal").classList.remove("hidden");
+      }
+
+      function renderVivekAiUsers() {
+        const q = ($("aiSearch").value || "").trim().toLowerCase();
+        const filtered = aiUsers.filter((r) => {
+          if (!q) return true;
+          return [r.user_name, r.host_name, r.platform, r.project_name, r.sequence_name, r.app_version, r.premiere_version]
+            .some((x) => String(x || "").toLowerCase().includes(q));
         });
 
         let online = 0, cmds = 0, tampered = 0;
         const now = Date.now();
-        for (const r of allRows) {
+        aiUsers.forEach((r) => {
           const ageSec = (now - new Date(r.last_seen).getTime()) / 1000;
           if (ageSec <= 300) online++;
           cmds += Number(r.commands_count || 0);
           if (r.tampered) tampered++;
-        }
-        el.kpiOnline.textContent = String(online);
-        el.kpiTotal.textContent = String(allRows.length);
-        el.kpiCmds.textContent = String(cmds);
-        el.kpiTamper.textContent = String(tampered);
+        });
+        $("aiOnline").textContent = String(online);
+        $("aiTotal").textContent = String(aiUsers.length);
+        $("tabBadgeAi").textContent = String(aiUsers.length);
+        $("aiCmds").textContent = String(cmds);
+        $("aiTamper").textContent = String(tampered);
 
-        el.usersTbody.innerHTML = "";
-        if (filtered.length === 0) {
-          el.emptyState.classList.remove("hidden");
-          return;
-        }
-        el.emptyState.classList.add("hidden");
+        const tb = $("aiBody");
+        tb.innerHTML = "";
+        $("aiEmpty").classList.toggle("hidden", filtered.length > 0);
 
-        for (const r of filtered) {
+        filtered.forEach((r) => {
           const ageSec = Math.max(0, (now - new Date(r.last_seen).getTime()) / 1000);
           let statusChip = '<span class="chip chip-muted">Offline</span>';
           if (r.tampered) statusChip = '<span class="chip chip-err">TAMPERED</span>';
           else if (ageSec <= 120) statusChip = '<span class="chip">Online</span>';
           else if (ageSec <= 300) statusChip = '<span class="chip chip-warn">Idle</span>';
 
-          const osLabel = r.platform === "darwin" ? "Mac" : (r.platform === "win32" ? "Windows" : r.platform);
+          const osLabel = r.platform === "darwin" ? "Mac" : (r.platform === "win32" ? "Windows" : (r.platform || "-"));
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>${statusChip}</td>
@@ -467,179 +972,367 @@
             <td class="proj"><strong>${esc(r.project_name || "-")}</strong><div class="sub">${esc(r.sequence_name || "")}</div></td>
             <td><strong>${Number(r.commands_count || 0)}</strong></td>
             <td>${relTime(r.last_seen)}</td>
-            <td><button class="btn btn-danger" data-id="${esc(r.device_id)}">Remove</button></td>
+            <td><button type="button" class="btn btn-danger btn-sm">Remove</button></td>
           `;
-          el.usersTbody.appendChild(tr);
-        }
-
-        el.usersTbody.querySelectorAll("button[data-id]").forEach(btn => {
-          btn.addEventListener("click", async function () {
-            const id = this.getAttribute("data-id");
-            if (!confirm("Remove device " + id + " from monitor?")) return;
-            await fetch(`${SUPABASE_URL}/rest/v1/vivek_ai_active_users?device_id=eq.${encodeURIComponent(id)}`, {
-              method: "DELETE",
-              headers: {
-                "apikey": SUPABASE_KEY,
-                "Authorization": "Bearer " + session.access_token
-              }
-            });
-            loadUsers();
-          });
+          tr.querySelector("button").onclick = async () => {
+            if (!confirm("Remove VIVEK AI device '" + (r.user_name || r.device_id) + "' from monitor?")) return;
+            await api("/rest/v1/vivek_ai_active_users?device_id=eq." + encodeURIComponent(r.device_id), { method: "DELETE" });
+            loadVivekAiUsers();
+          };
+          tb.appendChild(tr);
         });
       }
 
-      async function updatePasswordWithToken(token, newPassword) {
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      async function loadVivekAiUsers() {
+        const r = await api("/rest/v1/vivek_ai_active_users?select=*&order=last_seen.desc");
+        const rows = await r.json().catch(() => null);
+        if (!Array.isArray(rows)) return;
+        aiUsers = rows;
+        renderVivekAiUsers();
+      }
+
+      async function loadChat() {
+        const r = await api("/rest/v1/chat_messages?select=*&order=created_at.desc&limit=70");
+        const rows = await r.json().catch(() => null);
+        if (!Array.isArray(rows)) return;
+        const latest = rows.length ? Number(rows[0].id || 0) : 0;
+        if (loadedChatOnce && latest > lastChatId) {
+          if (rows.some((m) => Number(m.id || 0) > lastChatId && !m.is_admin)) playAdmChime();
+        }
+        lastChatId = latest;
+        loadedChatOnce = true;
+
+        const box = $("chatBox");
+        const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 55;
+        box.innerHTML = "";
+        rows.slice().reverse().forEach((m) => {
+          const div = document.createElement("div");
+          div.className = "msg" + (m.is_admin ? " admin" : "");
+          const badge = m.is_admin ? '<span class="chip chip-indigo" style="padding:2px 7px;font-size:10px;">ADMIN</span>' : "";
+          const quote = m.reply_to_id ? `<div class="msg-quote">↩ ${esc(m.reply_to_sender || "Editor")}: ${esc(m.reply_to_preview || "")}</div>` : "";
+          let fileHtml = "";
+          if (m.file_url) {
+            const isImg = String(m.file_type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(m.file_name || "");
+            fileHtml = `<div class="msg-file">${isImg ? `<img class="msg-thumb" src="${esc(m.file_url)}" alt="">` : ""}<a href="${esc(m.file_url)}" target="_blank" download="${esc(m.file_name || "file")}" style="color:#67e8f9;font-size:12px;">📎 ${esc(m.file_name || "Download File")}</a></div>`;
+          }
+          div.innerHTML = `
+            <div class="msg-head">
+              <span class="msg-sender">${esc(m.sender_name)} ${badge}</span>
+              <span class="msg-time">${new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+            </div>
+            ${quote}
+            ${m.message ? `<div class="msg-body"></div>` : ""}
+            ${fileHtml}
+            <div class="msg-actions"></div>
+          `;
+          if (m.message) div.querySelector(".msg-body").textContent = m.message;
+          const actDiv = div.querySelector(".msg-actions");
+          const repBtn = document.createElement("button");
+          repBtn.type = "button";
+          repBtn.className = "btn btn-ghost btn-sm";
+          repBtn.textContent = "Reply";
+          repBtn.onclick = () => {
+            admReply = { id: m.id, sender: m.sender_name || "Editor", preview: (m.message || m.file_name || "").slice(0, 80) };
+            $("admReplyText").textContent = "Replying to " + admReply.sender + ": " + admReply.preview;
+            $("admReplyBar").classList.remove("hidden");
+            $("chatInput").focus();
+          };
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = async () => {
+            await api("/rest/v1/chat_messages?id=eq." + m.id, { method: "DELETE" });
+            loadChat();
+          };
+          actDiv.appendChild(repBtn);
+          actDiv.appendChild(delBtn);
+          box.appendChild(div);
+        });
+        if (atBottom || box.scrollTop === 0) box.scrollTop = box.scrollHeight;
+      }
+
+      async function sendChat(fileMeta) {
+        const msg = $("chatInput").value.trim();
+        if (!msg && !fileMeta) return;
+        $("chatInput").value = "";
+        $("admEmojiBar").classList.add("hidden");
+        const payload = {
+          device_id: "admin-console",
+          sender_name: "VIVEK EDITOR",
+          is_admin: true,
+          message: msg || ""
+        };
+        if (admReply) {
+          payload.reply_to_id = admReply.id;
+          payload.reply_to_sender = admReply.sender;
+          payload.reply_to_preview = admReply.preview;
+        }
+        if (fileMeta) Object.assign(payload, fileMeta);
+        const r = await api("/rest/v1/chat_messages", { method: "POST", body: JSON.stringify(payload) });
+        if (r.ok) {
+          admReply = null;
+          $("admReplyBar").classList.add("hidden");
+          $("chatStatus").textContent = "";
+          loadChat();
+        } else {
+          $("chatStatus").textContent = "Message send failed (HTTP " + r.status + ")";
+        }
+      }
+
+      async function handleAdminFile(file) {
+        if (!file) return;
+        if (file.size > 26214400) { $("chatStatus").textContent = "Max file size 25 MB hai."; return; }
+        $("chatStatus").textContent = "Uploading " + file.name + "...";
+        const safe = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]+/g, "_");
+        const resp = await fetch(SB_URL + "/storage/v1/object/chat_files/" + encodeURIComponent(safe), {
+          method: "POST",
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + session.access_token, "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" },
+          body: file
+        });
+        if (!resp.ok) { $("chatStatus").textContent = "Upload error (HTTP " + resp.status + ")"; return; }
+        await sendChat({
+          file_url: SB_URL + "/storage/v1/object/public/chat_files/" + encodeURIComponent(safe),
+          file_name: file.name,
+          file_type: file.type || "application/octet-stream",
+          file_size: file.size
+        });
+      }
+
+      async function loadAll() {
+        await Promise.all([loadConfig(), loadDevices(), loadChat(), loadVivekAiUsers()]);
+        $("lastRefresh").textContent = "Synced " + new Date().toLocaleTimeString();
+      }
+
+      async function updatePasswordWithToken(token, newPwd) {
+        const res = await fetch(SB_URL + "/auth/v1/user", {
           method: "PUT",
           headers: {
-            "apikey": SUPABASE_KEY,
+            "apikey": SB_KEY,
             "Authorization": "Bearer " + token,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ password: newPassword })
+          body: JSON.stringify({ password: newPwd })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.msg || data.error_description || "Password update failed");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.msg || data.error_description || ("HTTP " + res.status));
         return data;
       }
 
-      el.btnForgotPass.addEventListener("click", async function () {
-        const email = el.emailInput.value.trim();
-        if (!email) { showError("Pahle Admin Email enter karein."); return; }
-        el.btnForgotPass.disabled = true;
+      /* Login & Password Recovery Events */
+      $("togglePwdBtn").onclick = () => {
+        const p = $("passInput");
+        const isHidden = p.type === "password";
+        p.type = isHidden ? "text" : "password";
+        $("togglePwdBtn").textContent = isHidden ? "Hide" : "Show";
+      };
+
+      $("btnToggleTokenBox").onclick = () => $("tokenResetBox").classList.toggle("hidden");
+
+      $("btnForgotPass").onclick = async () => {
+        const email = $("emailInput").value.trim();
+        if (!email) { setLoginMsg("err", "Pahle Admin Email enter karein."); return; }
+        $("btnForgotPass").disabled = true;
+        setLoginMsg("", "");
         try {
-          const redirect = window.location.origin + window.location.pathname;
-          const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+          const body = { email };
+          if (window.location.protocol.startsWith("http")) {
+            body.redirect_to = window.location.origin + window.location.pathname;
+          }
+          const res = await fetch(SB_URL + "/auth/v1/recover", {
             method: "POST",
-            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
-            body: JSON.stringify({ email: email, redirect_to: redirect })
+            headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify(body)
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.msg || data.error_description || "Reset email failed");
-          showOk("Password reset link " + email + " par bhej diya gaya hai! Inbox/Spam check karein.");
+          setLoginMsg("ok", "Password reset link " + email + " par bhej diya gaya hai! Inbox/Spam check karein.");
         } catch (err) {
-          showError(err.message);
+          setLoginMsg("err", err.message || String(err));
         } finally {
-          el.btnForgotPass.disabled = false;
+          $("btnForgotPass").disabled = false;
+        }
+      };
+
+      $("btnApplyTokenReset").onclick = async () => {
+        const tok = extractTokenFromInput($("recoveryUrlInput").value) || recoveryToken;
+        const np = $("tokenNewPwd").value;
+        if (!tok) { setLoginMsg("err", "Valid email reset link ya access_token paste karein."); return; }
+        if (!np || np.length < 8) { setLoginMsg("err", "Kam se kam 8 characters ka password dalein."); return; }
+        setLoginMsg("ok", "Updating password...");
+        try {
+          const user = await updatePasswordWithToken(tok, np);
+          saveSession({ access_token: tok, user });
+          await verifyAdminAccess();
+          if (window.location.protocol.startsWith("http")) history.replaceState(null, "", window.location.pathname);
+          setLoginMsg("", "");
+          showDashboard();
+        } catch (err) {
+          saveSession(null);
+          setLoginMsg("err", err.message || String(err));
+        }
+      };
+
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        setLoginMsg("", "");
+        const email = $("emailInput").value.trim();
+        const password = $("passInput").value;
+        if (!email || !password) { setLoginMsg("err", "Email aur password dalein."); return; }
+        $("btnLogin").disabled = true;
+        $("btnLogin").textContent = "Verifying...";
+        try {
+          const resp = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+            method: "POST",
+            headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.access_token) throw new Error(data.error_description || data.msg || "Invalid login credentials");
+          saveSession(data);
+          await verifyAdminAccess();
+          showDashboard();
+        } catch (err) {
+          saveSession(null);
+          setLoginMsg("err", err.message || String(err));
+        } finally {
+          $("btnLogin").disabled = false;
+          $("btnLogin").textContent = "Sign In to Command Center";
         }
       });
 
-      el.recoveryForm.addEventListener("submit", async function (e) {
+      $("recoveryForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        el.recError.classList.add("hidden");
-        const p1 = el.recPass1.value;
-        const p2 = el.recPass2.value;
+        $("recError").classList.add("hidden");
+        const p1 = $("recPass1").value;
+        const p2 = $("recPass2").value;
         if (p1 !== p2) {
-          el.recError.textContent = "Dono passwords match nahi kar rahe.";
-          el.recError.classList.remove("hidden");
+          $("recError").textContent = "Dono passwords match nahi kar rahe.";
+          $("recError").classList.remove("hidden");
           return;
         }
-        el.btnSaveRecPass.disabled = true;
+        $("btnSaveRecPass").disabled = true;
         try {
           const user = await updatePasswordWithToken(recoveryToken, p1);
-          await verifyAdminAndFetch(recoveryToken);
-          history.replaceState(null, "", window.location.pathname);
-          setLoggedIn({ access_token: recoveryToken, user: user });
+          saveSession({ access_token: recoveryToken, user });
+          await verifyAdminAccess();
+          if (window.location.protocol.startsWith("http")) history.replaceState(null, "", window.location.pathname);
+          showDashboard();
         } catch (err) {
-          el.recError.textContent = err.message;
-          el.recError.classList.remove("hidden");
+          saveSession(null);
+          $("recError").textContent = err.message || String(err);
+          $("recError").classList.remove("hidden");
         } finally {
-          el.btnSaveRecPass.disabled = false;
+          $("btnSaveRecPass").disabled = false;
         }
       });
 
-      el.btnOpenChangePass.addEventListener("click", function () {
-        el.cpMsg.classList.add("hidden");
-        el.newPass1.value = "";
-        el.newPass2.value = "";
-        el.changePassModal.classList.remove("hidden");
-      });
-      el.btnCloseCp.addEventListener("click", function () {
-        el.changePassModal.classList.add("hidden");
-      });
-      el.changePassForm.addEventListener("submit", async function (e) {
+      $("btnOpenChangePass").onclick = () => {
+        $("cpMsg").classList.add("hidden");
+        $("newPass1").value = "";
+        $("newPass2").value = "";
+        $("changePassModal").classList.remove("hidden");
+      };
+      $("btnCloseCp").onclick = () => $("changePassModal").classList.add("hidden");
+      $("changePassForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        el.cpMsg.classList.add("hidden");
-        const p1 = el.newPass1.value;
-        const p2 = el.newPass2.value;
+        const msg = $("cpMsg");
+        msg.classList.add("hidden");
+        const p1 = $("newPass1").value;
+        const p2 = $("newPass2").value;
         if (p1 !== p2) {
-          el.cpMsg.className = "err-msg";
-          el.cpMsg.textContent = "Dono passwords match nahi kar rahe.";
-          el.cpMsg.classList.remove("hidden");
+          msg.className = "err-msg";
+          msg.textContent = "Dono passwords match nahi kar rahe.";
+          msg.classList.remove("hidden");
           return;
         }
-        el.btnSubmitCp.disabled = true;
+        $("btnSubmitCp").disabled = true;
         try {
           await updatePasswordWithToken(session.access_token, p1);
-          el.cpMsg.className = "ok-msg";
-          el.cpMsg.textContent = "Password successfully updated!";
-          el.cpMsg.classList.remove("hidden");
-          setTimeout(() => el.changePassModal.classList.add("hidden"), 1000);
+          msg.className = "ok-msg";
+          msg.textContent = "Admin password updated successfully!";
+          msg.classList.remove("hidden");
+          setTimeout(() => $("changePassModal").classList.add("hidden"), 1100);
         } catch (err) {
-          el.cpMsg.className = "err-msg";
-          el.cpMsg.textContent = err.message;
-          el.cpMsg.classList.remove("hidden");
+          msg.className = "err-msg";
+          msg.textContent = err.message || String(err);
+          msg.classList.remove("hidden");
         } finally {
-          el.btnSubmitCp.disabled = false;
+          $("btnSubmitCp").disabled = false;
         }
       });
 
-      el.loginForm.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        el.loginError.classList.add("hidden");
-        el.loginOk.classList.add("hidden");
-        el.btnLogin.disabled = true;
-        el.btnLogin.textContent = "Signing in...";
-        try {
-          const authRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-            method: "POST",
-            headers: {
-              "apikey": SUPABASE_KEY,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              email: el.emailInput.value.trim(),
-              password: el.passInput.value
-            })
-          });
-          const authData = await authRes.json();
-          if (!authRes.ok || !authData.access_token) {
-            throw new Error(authData.error_description || authData.msg || "Invalid login credentials");
-          }
-          await verifyAdminAndFetch(authData.access_token);
-          setLoggedIn(authData);
-        } catch (err) {
-          showError(err.message);
-        } finally {
-          el.btnLogin.disabled = false;
-          el.btnLogin.textContent = "Sign In to Dashboard";
-        }
+      /* Dashboard Tabs & Controls */
+      $("tabBtnMediaGrab").onclick = () => switchTab("mg");
+      $("tabBtnVivekAi").onclick = () => switchTab("ai");
+      $("btnLogout").onclick = () => showLoggedOut("");
+      $("btnRefresh").onclick = loadAll;
+      $("mgSearch").oninput = renderDevices;
+      $("aiSearch").oninput = renderVivekAiUsers;
+
+      /* Chat & Emoji Bar */
+      $("admEmojiBar").innerHTML = "";
+      EMOJIS.forEach((em) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "emoji-btn";
+        b.textContent = em;
+        b.onclick = () => { $("chatInput").value += em; $("chatInput").focus(); };
+        $("admEmojiBar").appendChild(b);
       });
 
-      el.btnLogout.addEventListener("click", setLoggedOut);
-      el.btnRefresh.addEventListener("click", loadUsers);
-      el.searchInput.addEventListener("input", renderRows);
+      updateSoundBtn();
+      $("admSoundBtn").onclick = () => {
+        admSoundOn = !admSoundOn;
+        try { localStorage.setItem("ve_adm_sound", admSoundOn ? "on" : "off"); } catch {}
+        updateSoundBtn();
+        if (admSoundOn) playAdmChime();
+      };
+      $("admEmojiBtn").onclick = () => $("admEmojiBar").classList.toggle("hidden");
+      $("admCancelReply").onclick = () => { admReply = null; $("admReplyBar").classList.add("hidden"); };
+      $("admAttachBtn").onclick = () => $("admFileInput").click();
+      $("admFileInput").onchange = (e) => handleAdminFile(e.target.files && e.target.files[0]);
+      $("sendChatBtn").onclick = () => sendChat();
+      $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
-      // Check URL hash for Supabase recovery redirect (#access_token=...&type=recovery)
-      try {
-        const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
-        const hashType = hashParams.get("type");
-        const hashToken = hashParams.get("access_token");
-        if (hashType === "recovery" && hashToken) {
-          recoveryToken = hashToken;
-          el.loginView.classList.add("hidden");
-          el.recoveryView.classList.remove("hidden");
-          return;
-        }
-      } catch (e) {}
+      /* Remote Config & User Modal */
+      $("uploadPhotoBtn").onclick = uploadPhoto;
+      $("saveCfgBtn").onclick = saveConfig;
+      $("umClose").onclick = () => $("userModal").classList.add("hidden");
+      $("umSaveNote").onclick = async () => {
+        if (!selectedDevice) return;
+        await api("/rest/v1/devices?device_id=eq." + encodeURIComponent(selectedDevice.device_id), {
+          method: "PATCH", body: JSON.stringify({ admin_note: $("umNote").value.trim() })
+        });
+        $("userModal").classList.add("hidden");
+        loadDevices();
+      };
+      $("umToggleBlock").onclick = async () => {
+        if (!selectedDevice) return;
+        await api("/rest/v1/devices?device_id=eq." + encodeURIComponent(selectedDevice.device_id), {
+          method: "PATCH", body: JSON.stringify({ is_blocked: !selectedDevice.is_blocked })
+        });
+        $("userModal").classList.add("hidden");
+        loadDevices();
+      };
+      $("umRemove").onclick = async () => {
+        if (!selectedDevice || !confirm("Remove user '" + selectedDevice.editor_name + "'?")) return;
+        await api("/rest/v1/devices?device_id=eq." + encodeURIComponent(selectedDevice.device_id), { method: "DELETE" });
+        $("userModal").classList.add("hidden");
+        loadDevices();
+      };
 
-      try {
-        const saved = sessionStorage.getItem(SESSION_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed?.access_token) setLoggedIn(parsed);
-        }
-      } catch (e) {}
+      /* Boot: check recovery hash or existing session */
+      const hashTok = extractTokenFromInput(window.location.hash || window.location.search || "");
+      if (hashTok && ((window.location.hash || "").includes("type=recovery") || (window.location.hash || "").includes("access_token="))) {
+        recoveryToken = hashTok;
+        $("loginView").classList.add("hidden");
+        $("recoveryView").classList.remove("hidden");
+      } else if (session && session.access_token) {
+        verifyAdminAccess().then(() => showDashboard()).catch(() => showLoggedOut(""));
+      } else {
+        showLoggedOut("");
+      }
     })();
   </script>
 </body>
