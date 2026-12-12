@@ -381,7 +381,7 @@
             <div class="val" id="mgTotal">0</div>
           </div>
           <div class="kpi glass">
-            <div class="lbl">Online Now (&le; 2 min)</div>
+            <div class="lbl">Online Now (&le; 5 min)</div>
             <div class="val" id="mgOnline" style="color:#34d399;">0</div>
           </div>
           <div class="kpi glass">
@@ -397,6 +397,11 @@
         <div class="toolbar glass">
           <input id="mgSearch" type="search" placeholder="Search username, computer, OS, platform, note..." />
           <div class="toolbar-right">
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px;color:var(--text);">
+              <input id="mgHideDupes" type="checkbox" checked style="width:15px;height:15px;accent-color:var(--accent);" />
+              Hide Duplicates
+            </label>
+            <button type="button" id="mgCleanOfflineBtn" class="btn btn-danger btn-sm">Clean Offline (&gt;2h)</button>
             <span class="sub">Auto-sync: 5s</span>
           </div>
         </div>
@@ -826,23 +831,50 @@
         $("cfgStatus").textContent = resp.ok ? "Live update sabhi users par push ho gaya!" : ("Save error (HTTP " + resp.status + ")");
       }
 
+      function getOsKind(d) {
+        const s = (String(d.os_detail || "") + " " + String(d.os || "")).toLowerCase();
+        if (s.includes("darwin") || s.includes("mac")) return "Mac";
+        if (s.includes("win")) return "Windows";
+        return d.os || "Unknown";
+      }
+
+      function deduplicateDevices(rows) {
+        if (!$("mgHideDupes").checked) return rows;
+        const seen = new Set();
+        const out = [];
+        for (const d of rows) {
+          const h = String(d.host_name || "").trim().toLowerCase();
+          const a = String(d.account_name || "").trim().toLowerCase();
+          if (h && !d.is_blocked) {
+            const key = h + "|" + a;
+            if (seen.has(key)) continue;
+            seen.add(key);
+          }
+          out.push(d);
+        }
+        return out;
+      }
+
       function renderDevices() {
         const q = ($("mgSearch").value || "").toLowerCase().trim();
-        const filtered = mgDevices.filter((d) => {
+        const deduped = deduplicateDevices(mgDevices);
+        const filtered = deduped.filter((d) => {
           if (!q) return true;
           return [d.editor_name, d.device_id, d.host_name, d.account_name, d.os, d.os_detail, d.app_version, d.admin_note, d.last_platform]
             .some((x) => String(x || "").toLowerCase().includes(q));
         });
         const now = Date.now();
         let online = 0, win = 0, mac = 0, dlTotal = 0;
-        mgDevices.forEach((d) => {
-          if (now - new Date(d.last_seen).getTime() <= 120000) online++;
-          if ((d.os || "").toLowerCase().includes("win")) win++;
-          else if ((d.os || "").toLowerCase().includes("mac")) mac++;
+        deduped.forEach((d) => {
+          const age = now - new Date(d.last_seen).getTime();
+          if (age <= 300000) online++;
+          const kind = getOsKind(d);
+          if (kind === "Mac") mac++;
+          else if (kind === "Windows") win++;
           dlTotal += Number(d.download_count || 0);
         });
-        $("mgTotal").textContent = String(mgDevices.length);
-        $("tabBadgeMg").textContent = String(mgDevices.length);
+        $("mgTotal").textContent = String(deduped.length);
+        $("tabBadgeMg").textContent = String(deduped.length);
         $("mgOnline").textContent = String(online);
         $("mgWinMac").textContent = win + " / " + mac;
         $("mgDownloads").textContent = String(dlTotal);
@@ -851,14 +883,16 @@
         tb.innerHTML = "";
         $("mgEmpty").classList.toggle("hidden", filtered.length > 0);
         filtered.forEach((d) => {
-          const isOnline = (now - new Date(d.last_seen).getTime()) <= 120000;
-          const statusHtml = d.is_blocked
-            ? '<span class="chip chip-err">BLOCKED</span>'
-            : (isOnline ? '<span class="chip">Online</span>' : '<span class="chip chip-muted">Offline</span>');
+          const age = now - new Date(d.last_seen).getTime();
+          let statusHtml = '<span class="chip chip-muted">Offline</span>';
+          if (d.is_blocked) statusHtml = '<span class="chip chip-err">BLOCKED</span>';
+          else if (age <= 300000) statusHtml = '<span class="chip">Online</span>';
+          else if (age <= 900000) statusHtml = '<span class="chip chip-warn">Idle</span>';
+          const osDisp = d.os_detail || getOsKind(d);
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td><strong>${esc(d.editor_name)}</strong>${d.admin_note ? ' <span class="chip chip-indigo">' + esc(d.admin_note) + '</span>' : ''}<div class="sub">${esc(d.device_id)}</div></td>
-            <td><strong>${esc(d.host_name || "PC/Mac")}</strong>${d.account_name ? " (" + esc(d.account_name) + ")" : ""}<div class="sub">${esc(d.os_detail || d.os)}</div></td>
+            <td><strong>${esc(d.host_name || "PC/Mac")}</strong>${d.account_name ? " (" + esc(d.account_name) + ")" : ""}<div class="sub">${esc(osDisp)}</div></td>
             <td>Plugin v${esc(d.app_version)}${d.premiere_version ? " · Pr " + esc(d.premiere_version) : ""}<div class="sub">Helper: ${esc(d.helper_version || "N/A")}</div></td>
             <td><strong>${Number(d.download_count || 0)}</strong> downloads<div class="sub">${esc(d.last_activity || "-")}${d.last_platform ? " (" + esc(d.last_platform) + ")" : ""}</div></td>
             <td>${statusHtml}<div class="sub">${relTime(d.last_seen)}</div></td>
@@ -1268,6 +1302,17 @@
       $("btnLogout").onclick = () => showLoggedOut("");
       $("btnRefresh").onclick = loadAll;
       $("mgSearch").oninput = renderDevices;
+      $("mgHideDupes").onchange = renderDevices;
+      $("mgCleanOfflineBtn").onclick = async () => {
+        const cutoff = Date.now() - 2 * 3600 * 1000;
+        const stale = mgDevices.filter((d) => !d.is_blocked && new Date(d.last_seen).getTime() < cutoff);
+        if (!stale.length) { alert("2 ghante se purana koi offline device nahi hai."); return; }
+        if (!confirm(stale.length + " purane offline (>2h) entries tracker se remove karein?")) return;
+        for (const d of stale) {
+          await api("/rest/v1/devices?device_id=eq." + encodeURIComponent(d.device_id), { method: "DELETE" });
+        }
+        loadDevices();
+      };
       $("aiSearch").oninput = renderVivekAiUsers;
 
       /* Chat & Emoji Bar */
