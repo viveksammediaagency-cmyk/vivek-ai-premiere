@@ -397,6 +397,11 @@
         <div class="toolbar glass">
           <input id="mgSearch" type="search" placeholder="Search username, computer, OS, platform, note..." />
           <div class="toolbar-right">
+            <select id="mgFilterStatus" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(10,12,18,0.88);color:var(--text);font-size:12px;">
+              <option value="all">All Users</option>
+              <option value="online">Online Only</option>
+              <option value="issues">Helper Offline</option>
+            </select>
             <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px;color:var(--text);">
               <input id="mgHideDupes" type="checkbox" checked style="width:15px;height:15px;accent-color:var(--accent);" />
               Hide Duplicates
@@ -428,7 +433,9 @@
           <div class="panel-card glass">
             <div class="panel-head">
               <h3>Live Team Chat (Owner Console)</h3>
-              <div style="display:flex;gap:8px;align-items:center;">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span id="storageBadge" class="chip chip-muted">Storage: -- MB</span>
+                <button type="button" id="cleanOldFilesBtn" class="btn btn-danger btn-sm" title="7 din se purani chat files storage se delete karein">Clean Files (&gt;7d)</button>
                 <button type="button" id="admSoundBtn" class="btn btn-cyan btn-sm">Sound: ON</button>
               </div>
             </div>
@@ -857,13 +864,17 @@
 
       function renderDevices() {
         const q = ($("mgSearch").value || "").toLowerCase().trim();
+        const stMode = ($("mgFilterStatus") && $("mgFilterStatus").value) || "all";
         const deduped = deduplicateDevices(mgDevices);
+        const now = Date.now();
         const filtered = deduped.filter((d) => {
+          const age = now - new Date(d.last_seen).getTime();
+          if (stMode === "online" && age > 300000) return false;
+          if (stMode === "issues" && String(d.helper_version || "").toLowerCase().includes("on")) return false;
           if (!q) return true;
           return [d.editor_name, d.device_id, d.host_name, d.account_name, d.os, d.os_detail, d.app_version, d.admin_note, d.last_platform]
             .some((x) => String(x || "").toLowerCase().includes(q));
         });
-        const now = Date.now();
         let online = 0, win = 0, mac = 0, dlTotal = 0;
         deduped.forEach((d) => {
           const age = now - new Date(d.last_seen).getTime();
@@ -1076,8 +1087,15 @@
           delBtn.className = "btn btn-danger btn-sm";
           delBtn.textContent = "Delete";
           delBtn.onclick = async () => {
+            if (m.file_url && m.file_url.includes("/chat_files/")) {
+              const obj = decodeURIComponent(m.file_url.split("/chat_files/")[1] || "").split("?")[0];
+              if (obj) {
+                await api("/storage/v1/object/chat_files/" + encodeURIComponent(obj), { method: "DELETE" }).catch(() => {});
+              }
+            }
             await api("/rest/v1/chat_messages?id=eq." + m.id, { method: "DELETE" });
             loadChat();
+            loadStorageStats();
           };
           actDiv.appendChild(repBtn);
           actDiv.appendChild(delBtn);
@@ -1133,8 +1151,27 @@
         });
       }
 
+      let cachedChatObjects = [];
+      async function loadStorageStats() {
+        try {
+          const r = await api("/storage/v1/object/list/chat_files", {
+            method: "POST",
+            body: JSON.stringify({ prefix: "", limit: 1000, offset: 0 })
+          });
+          const items = await r.json().catch(() => null);
+          if (!Array.isArray(items)) return;
+          cachedChatObjects = items;
+          let total = 0;
+          items.forEach((it) => { total += Number((it && it.metadata && it.metadata.size) || 0); });
+          const mb = (total / (1024 * 1024)).toFixed(1);
+          const b = $("storageBadge");
+          b.textContent = "Storage: " + mb + " / 1000 MB (" + items.length + " files)";
+          b.className = "chip " + (total > 750 * 1024 * 1024 ? "chip-err" : (total > 400 * 1024 * 1024 ? "chip-warn" : "chip-muted"));
+        } catch {}
+      }
+
       async function loadAll() {
-        await Promise.all([loadConfig(), loadDevices(), loadChat(), loadVivekAiUsers()]);
+        await Promise.all([loadConfig(), loadDevices(), loadChat(), loadVivekAiUsers(), loadStorageStats()]);
         $("lastRefresh").textContent = "Synced " + new Date().toLocaleTimeString();
       }
 
@@ -1302,7 +1339,23 @@
       $("btnLogout").onclick = () => showLoggedOut("");
       $("btnRefresh").onclick = loadAll;
       $("mgSearch").oninput = renderDevices;
+      $("mgFilterStatus").onchange = renderDevices;
       $("mgHideDupes").onchange = renderDevices;
+      $("cleanOldFilesBtn").onclick = async () => {
+        await loadStorageStats();
+        const cutoff = Date.now() - 7 * 86400 * 1000;
+        const oldFiles = cachedChatObjects.filter((it) => it && it.name && new Date(it.created_at || it.updated_at || Date.now()).getTime() < cutoff);
+        if (!oldFiles.length) { alert("7 din se purani koi chat file storage mein nahi hai."); return; }
+        let bytes = 0;
+        oldFiles.forEach((it) => { bytes += Number((it.metadata && it.metadata.size) || 0); });
+        if (!confirm(oldFiles.length + " purani files (" + (bytes / (1024 * 1024)).toFixed(1) + " MB) storage se delete karein?")) return;
+        $("chatStatus").textContent = "Cleaning old files...";
+        for (const it of oldFiles) {
+          await api("/storage/v1/object/chat_files/" + encodeURIComponent(it.name), { method: "DELETE" }).catch(() => {});
+        }
+        $("chatStatus").textContent = oldFiles.length + " purani files storage se clean ho gayi!";
+        loadStorageStats();
+      };
       $("mgCleanOfflineBtn").onclick = async () => {
         const cutoff = Date.now() - 2 * 3600 * 1000;
         const stale = mgDevices.filter((d) => !d.is_blocked && new Date(d.last_seen).getTime() < cutoff);
