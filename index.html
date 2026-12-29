@@ -123,6 +123,9 @@
     .btn-ok {
       background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3);
     }
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.34);
+    }
     .btn-ghost {
       background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
     }
@@ -407,6 +410,8 @@
               Hide Duplicates
             </label>
             <button type="button" id="mgCleanOfflineBtn" class="btn btn-danger btn-sm">Clean Offline (&gt;2h)</button>
+            <button type="button" id="mgExportCsvBtn" class="btn btn-ghost btn-sm">Export CSV</button>
+            <span id="mgVerSummary" class="chip chip-indigo">v0.5.0: 0/0</span>
             <span class="sub">Auto-sync: 5s</span>
           </div>
         </div>
@@ -435,7 +440,8 @@
               <h3>Live Team Chat (Owner Console)</h3>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span id="storageBadge" class="chip chip-muted">Storage: -- MB</span>
-                <button type="button" id="cleanOldFilesBtn" class="btn btn-danger btn-sm" title="7 din se purani chat files storage se delete karein">Clean Files (&gt;7d)</button>
+                <button type="button" id="cleanOldFilesBtn" class="btn btn-warn btn-sm" title="7 din se purani chat files storage se delete karein">Clean Files (&gt;7d)</button>
+                <button type="button" id="deleteAllChatBtn" class="btn btn-danger btn-sm" title="MediaGrab ke saare chat messages delete karein">Delete All Chat</button>
                 <button type="button" id="admSoundBtn" class="btn btn-cyan btn-sm">Sound: ON</button>
               </div>
             </div>
@@ -448,6 +454,12 @@
             </div>
 
             <div id="admEmojiBar" class="emoji-bar hidden"></div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm adm-quick-msg" data-msg="⚡ Naya MediaGrab v0.5.0 update aa gaya hai! Check Updates dabayein aur Premiere Pro restart karein.">⚡ Update Notice</button>
+              <button type="button" class="btn btn-ghost btn-sm adm-quick-msg" data-msg="🔴 Team: 5 minute mein call/meeting start ho rahi hai.">🔴 Meeting 5m</button>
+              <button type="button" class="btn btn-ghost btn-sm adm-quick-msg" data-msg="🎬 Apna current edit jaldi export aur upload karein.">🎬 Upload Fast</button>
+            </div>
 
             <div class="chat-compose">
               <button type="button" id="admEmojiBtn" class="btn btn-ghost btn-sm" title="Emojis">😊</button>
@@ -500,23 +512,37 @@
               </div>
               <div style="flex:1;">
                 <label for="cfgBanner">Live Top Banner (Optional)</label>
-                <input id="cfgBanner" type="text" placeholder="Optional announcement for all editors..." />
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input id="cfgBanner" type="text" placeholder="Optional announcement for all editors..." style="flex:1;" />
+                  <button type="button" id="sendBannerBtn" class="btn btn-cyan btn-sm" title="Banner text live bhejein">Send</button>
+                  <button type="button" id="clearBannerBtn" class="btn btn-ghost btn-sm" title="Banner clear karein">Clear</button>
+                </div>
               </div>
             </div>
 
-            <label class="toggle-row" for="cfgEnabled">
-              <span><strong>Plugin Globally Enabled</strong><br><span class="sub">Off karne par sabhi users ki screen lock ho jayegi</span></span>
-              <input id="cfgEnabled" type="checkbox" checked />
-            </label>
+            <div class="toggle-row" style="gap:10px;">
+              <label for="cfgEnabled" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;flex:1;">
+                <input id="cfgEnabled" type="checkbox" checked style="width:18px;height:18px;accent-color:#10b981;cursor:pointer;" />
+                <span>
+                  <strong>Plugin Globally Enabled</strong>
+                  <span id="cfgEnabledPill" class="chip" style="margin-left:6px;padding:2px 8px;font-size:10px;">ACTIVE</span><br>
+                  <span class="sub">Off karne par sabhi users ki screen lock ho jayegi</span>
+                </span>
+              </label>
+              <button type="button" id="toggleGlobalAccessBtn" class="btn btn-danger btn-sm">Pause All</button>
+            </div>
 
             <div>
               <label for="cfgLockMsg">Lock Message (If Disabled)</label>
               <input id="cfgLockMsg" type="text" placeholder="Plugin maintenance par hai..." />
             </div>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
               <span id="cfgStatus" class="sub"></span>
-              <button type="button" id="saveCfgBtn" class="btn btn-primary">Push Live Update</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="announceBothBtn" class="btn btn-ghost btn-sm" title="Banner aur Chat dono mein ek saath bhejein">Send Banner + Chat</button>
+                <button type="button" id="saveCfgBtn" class="btn btn-primary">Push Live Update</button>
+              </div>
             </div>
           </div>
         </div>
@@ -546,6 +572,7 @@
         <div class="toolbar glass">
           <input id="aiSearch" type="search" placeholder="Search editor, PC, OS, Premiere, or project..." />
           <div class="toolbar-right">
+            <button type="button" id="aiExportCsvBtn" class="btn btn-ghost btn-sm">Export CSV</button>
             <span class="sub">Live Supabase `vivek_ai_active_users`</span>
           </div>
         </div>
@@ -783,6 +810,19 @@
         }
       }
 
+      function updateGlobalAccessUi(isOn) {
+        const pill = $("cfgEnabledPill");
+        const btn = $("toggleGlobalAccessBtn");
+        if (pill) {
+          pill.textContent = isOn ? "ACTIVE" : "PAUSED";
+          pill.className = "chip " + (isOn ? "" : "chip-err");
+        }
+        if (btn) {
+          btn.textContent = isOn ? "Pause All Users" : "Activate All Users";
+          btn.className = "btn btn-sm " + (isOn ? "btn-danger" : "btn-ok");
+        }
+      }
+
       async function loadConfig() {
         const r = await api("/rest/v1/app_config?id=eq.1&select=*");
         const rows = await r.json().catch(() => []);
@@ -797,7 +837,9 @@
         $("cfgSub").value = c.brand_subtitle || "";
         $("cfgColor").value = /^#[0-9a-f]{6}$/i.test(c.accent_color || "") ? c.accent_color : "#6366f1";
         $("cfgBanner").value = c.banner_text || "";
-        $("cfgEnabled").checked = Boolean(c.is_enabled);
+        const enabled = c.is_enabled !== false;
+        $("cfgEnabled").checked = enabled;
+        updateGlobalAccessUi(enabled);
         $("cfgLockMsg").value = c.lock_message || "";
       }
 
@@ -820,7 +862,7 @@
         await saveConfig();
       }
 
-      async function saveConfig() {
+      async function saveConfig(customMsg) {
         $("cfgStatus").textContent = "Saving & pushing live...";
         const payload = {
           logo_url: $("cfgLogoUrl").value.trim(),
@@ -835,7 +877,9 @@
         const resp = await api("/rest/v1/app_config?id=eq.1", {
           method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload)
         });
-        $("cfgStatus").textContent = resp.ok ? "Live update sabhi users par push ho gaya!" : ("Save error (HTTP " + resp.status + ")");
+        updateGlobalAccessUi(payload.is_enabled);
+        $("cfgStatus").textContent = resp.ok ? (customMsg || "Live update sabhi users par push ho gaya!") : ("Save error (HTTP " + resp.status + ")");
+        return resp.ok;
       }
 
       function getOsKind(d) {
@@ -875,7 +919,7 @@
           return [d.editor_name, d.device_id, d.host_name, d.account_name, d.os, d.os_detail, d.app_version, d.admin_note, d.last_platform, d.lan_ip]
             .some((x) => String(x || "").toLowerCase().includes(q));
         });
-        let online = 0, win = 0, mac = 0, dlTotal = 0;
+        let online = 0, win = 0, mac = 0, dlTotal = 0, latestCnt = 0;
         deduped.forEach((d) => {
           const age = now - new Date(d.last_seen).getTime();
           if (age <= 300000) online++;
@@ -883,12 +927,14 @@
           if (kind === "Mac") mac++;
           else if (kind === "Windows") win++;
           dlTotal += Number(d.download_count || 0);
+          if (String(d.app_version || "").trim() === "0.5.0") latestCnt++;
         });
         $("mgTotal").textContent = String(deduped.length);
         $("tabBadgeMg").textContent = String(deduped.length);
         $("mgOnline").textContent = String(online);
         $("mgWinMac").textContent = win + " / " + mac;
         $("mgDownloads").textContent = String(dlTotal);
+        if ($("mgVerSummary")) $("mgVerSummary").textContent = "v0.5.0: " + latestCnt + "/" + deduped.length;
 
         const tb = $("mgBody");
         tb.innerHTML = "";
@@ -1016,7 +1062,8 @@
         filtered.forEach((r) => {
           const ageSec = Math.max(0, (now - new Date(r.last_seen).getTime()) / 1000);
           let statusChip = '<span class="chip chip-muted">Offline</span>';
-          if (r.tampered) statusChip = '<span class="chip chip-err">TAMPERED</span>';
+          if (r.is_blocked) statusChip = '<span class="chip chip-err">BLOCKED</span>';
+          else if (r.tampered) statusChip = '<span class="chip chip-err">TAMPERED</span>';
           else if (ageSec <= 120) statusChip = '<span class="chip">Online</span>';
           else if (ageSec <= 300) statusChip = '<span class="chip chip-warn">Idle</span>';
 
@@ -1030,13 +1077,31 @@
             <td class="proj"><strong>${esc(r.project_name || "-")}</strong><div class="sub">${esc(r.sequence_name || "")}</div></td>
             <td><strong>${Number(r.commands_count || 0)}</strong></td>
             <td>${relTime(r.last_seen)}</td>
-            <td><button type="button" class="btn btn-danger btn-sm">Remove</button></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;"></td>
           `;
-          tr.querySelector("button").onclick = async () => {
+          const actTd = tr.lastElementChild;
+          const blkBtn = document.createElement("button");
+          blkBtn.type = "button";
+          blkBtn.className = "btn btn-sm " + (r.is_blocked ? "btn-ok" : "btn-warn");
+          blkBtn.textContent = r.is_blocked ? "Unblock" : "Block";
+          blkBtn.onclick = async () => {
+            await api("/rest/v1/vivek_ai_active_users?device_id=eq." + encodeURIComponent(r.device_id), {
+              method: "PATCH",
+              body: JSON.stringify({ is_blocked: !r.is_blocked })
+            });
+            loadVivekAiUsers();
+          };
+          const remBtn = document.createElement("button");
+          remBtn.type = "button";
+          remBtn.className = "btn btn-danger btn-sm";
+          remBtn.textContent = "Remove";
+          remBtn.onclick = async () => {
             if (!confirm("Remove VIVEK AI device '" + (r.user_name || r.device_id) + "' from monitor?")) return;
             await api("/rest/v1/vivek_ai_active_users?device_id=eq." + encodeURIComponent(r.device_id), { method: "DELETE" });
             loadVivekAiUsers();
           };
+          actTd.appendChild(blkBtn);
+          actTd.appendChild(remBtn);
           tb.appendChild(tr);
         });
       }
@@ -1379,6 +1444,52 @@
         }
         loadDevices();
       };
+      function downloadCsv(filename, headers, rows) {
+        const escCsv = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+        const csv = [headers.map(escCsv).join(",")]
+          .concat(rows.map((r) => r.map(escCsv).join(",")))
+          .join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+      }
+
+      $("mgExportCsvBtn").onclick = () => {
+        downloadCsv(
+          "mediagrab_users_" + new Date().toISOString().slice(0, 10) + ".csv",
+          ["Editor", "DeviceID", "Host", "Account", "OS", "Version", "Helper", "LAN_IP", "Downloads", "Blocked", "LastSeen"],
+          mgDevices.map((d) => [d.editor_name, d.device_id, d.host_name, d.account_name, d.os_detail || d.os, d.app_version, d.helper_version, d.lan_ip, d.download_count, d.is_blocked, d.last_seen])
+        );
+      };
+      $("aiExportCsvBtn").onclick = () => {
+        downloadCsv(
+          "vivek_ai_users_" + new Date().toISOString().slice(0, 10) + ".csv",
+          ["User", "Host", "Platform", "Version", "Premiere", "Project", "Sequence", "Commands", "Blocked", "Tampered", "LastSeen"],
+          aiUsers.map((r) => [r.user_name, r.host_name, r.platform, r.app_version, r.premiere_version, r.project_name, r.sequence_name, r.commands_count, r.is_blocked, r.tampered, r.last_seen])
+        );
+      };
+      $("deleteAllChatBtn").onclick = async () => {
+        if (!confirm("Kya aap MediaGrab Team Chat ke SAARE messages aur files permanently delete karna chahte hain?")) return;
+        $("chatStatus").textContent = "Deleting all messages...";
+        await loadStorageStats();
+        for (const it of (cachedChatObjects || [])) {
+          if (it && it.name) {
+            await api("/storage/v1/object/chat_files/" + encodeURIComponent(it.name), { method: "DELETE" }).catch(() => {});
+          }
+        }
+        const del = await api("/rest/v1/chat_messages?id=gt.0", { method: "DELETE" });
+        $("chatStatus").textContent = del.ok ? "Saare chat messages permanently delete ho gaye!" : ("Delete error (HTTP " + del.status + ")");
+        loadChat();
+        loadStorageStats();
+      };
+      document.querySelectorAll(".adm-quick-msg").forEach((b) => {
+        b.onclick = () => {
+          $("chatInput").value = b.dataset.msg || "";
+          sendChat();
+        };
+      });
       $("aiSearch").oninput = renderVivekAiUsers;
 
       /* Chat & Emoji Bar */
@@ -1408,7 +1519,24 @@
 
       /* Remote Config & User Modal */
       $("uploadPhotoBtn").onclick = uploadPhoto;
-      $("saveCfgBtn").onclick = saveConfig;
+      $("cfgEnabled").onchange = () => updateGlobalAccessUi($("cfgEnabled").checked);
+      $("toggleGlobalAccessBtn").onclick = async () => {
+        $("cfgEnabled").checked = !$("cfgEnabled").checked;
+        await saveConfig($("cfgEnabled").checked ? "Plugin sabhi users ke liye ACTIVATE ho gaya!" : "Plugin sabhi users ke liye PAUSE (lock) kar diya gaya!");
+      };
+      $("sendBannerBtn").onclick = () => saveConfig("Live Top Banner sabhi users ko bhej diya gaya!");
+      $("clearBannerBtn").onclick = () => {
+        $("cfgBanner").value = "";
+        saveConfig("Live Top Banner clear kar diya gaya!");
+      };
+      $("announceBothBtn").onclick = async () => {
+        const txt = $("cfgBanner").value.trim();
+        if (!txt) { $("cfgStatus").textContent = "Pehle Live Top Banner mein message likhein."; return; }
+        await saveConfig("Announcement Banner + Team Chat dono par bhej diya!");
+        $("chatInput").value = "📢 " + txt;
+        await sendChat();
+      };
+      $("saveCfgBtn").onclick = () => saveConfig();
       $("umClose").onclick = () => $("userModal").classList.add("hidden");
       $("umSaveNote").onclick = async () => {
         if (!selectedDevice) return;
